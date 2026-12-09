@@ -596,15 +596,24 @@ function totals(prj = S.project) {
     outstanding: sum(inv.filter(i => i.status !== 'محصّلة'), i => sign(i) * i.total), outstandingNet: sum(inv.filter(i => i.status !== 'محصّلة'), i => sign(i) * i.net),
     invCount: inv.filter(i => i.kind !== 'إشعار دائن').length };
   t.expNet = r2(t.expGross - t.vatIn);
-  t.manRev = 0; t.manExp = 0; t.manExpBy = {}; t.manVatIn = 0; t.manVatOut = 0;
+  t.manRev = 0; t.manExp = 0; t.manExpBy = {}; t.manVatIn = 0; t.manVatOut = 0; t.manCol = 0;
   if (AX) manualLines(prj).forEach(l => {
     const ty = acctType(l.a);
     if (ty === 'إيرادات') t.manRev += -l.v;
     else if (ty === 'مصروفات') { t.manExp += l.v; t.manExpBy[l.a] = (t.manExpBy[l.a] || 0) + l.v; }
     if (l.a === AX.byLink['sys:vat_in']) t.manVatIn += l.v;
     if (l.a === AX.byLink['sys:vat_out']) t.manVatOut += -l.v;
+    if (String((AX.byCode[l.a] || {}).link || '').startsWith('client:') && l.v < 0) t.manCol += -l.v;
   });
-  t.manRev = r2(t.manRev); t.manExp = r2(t.manExp); t.revSales = t.revNet;
+  t.manRev = r2(t.manRev); t.manExp = r2(t.manExp); t.manCol = r2(t.manCol); t.revSales = t.revNet;
+  if (t.manCol > 0) {
+    const addCol = Math.min(t.manCol, Math.max(0, t.outstanding));
+    const addNet = t.invGross ? r2(addCol * (t.revSales / t.invGross)) : addCol;
+    t.collected = r2(t.collected + addCol);
+    t.outstanding = r2(t.outstanding - addCol);
+    t.collectedNet = r2(t.collectedNet + addNet);
+    t.outstandingNet = r2(Math.max(0, t.outstandingNet - addNet));
+  }
   t.revNet = r2(t.revNet + t.manRev); t.vatIn = r2(t.vatIn + t.manVatIn); t.vatOut = r2(t.vatOut + t.manVatOut);
   t.costNet = r2(t.expNet + t.wk + t.manExp); t.vatDue = r2(t.vatOut - t.vatIn);
   t.profit = r2(t.revNet - t.costNet); t.margin = t.revNet ? t.profit / t.revNet : 0;
@@ -825,7 +834,15 @@ function renderHome() {
   if (vl > 0.005) dueItems.push({ c: 'orange', i: 'tax', tt: 'ضريبة القيمة المضافة', ss: 'للهيئة – صافي المخرجات ناقص المدخلات والمسدد', am: vl });
   people().forEach(p => { const b = balance(p); if (b.bal < -0.005) dueItems.push({ c: 'amber', i: 'user', tt: p, ss: 'صرف من جيبه زيادة عن عهدته', am: -b.bal }); });
   const recvItems = [];
-  T('invoices').filter(i => i.status !== 'محصّلة').forEach(i => recvItems.push({ c: 'blue', i: 'file', tt: i.client || 'عميل', ss: `${i.kind} ${i.number} – ${dmy(i.date)}`, am: sign(i) * i.total }));
+  const manColBy = {};
+  if (AX) manualLines().forEach(l => { if (String((AX.byCode[l.a] || {}).link || '').startsWith('client:') && l.v < 0) manColBy[l.a] = r2((manColBy[l.a] || 0) - l.v); });
+  byDate(T('invoices').filter(i => i.status !== 'محصّلة')).forEach(i => {
+    const cl = AX ? linkCode('client:' + i.client) : '', gross = sign(i) * i.total;
+    const paid = cl && gross > 0 ? Math.min(gross, manColBy[cl] || 0) : 0;
+    if (paid > 0) manColBy[cl] = r2((manColBy[cl] || 0) - paid);
+    const rem = r2(gross - paid);
+    if (Math.abs(rem) > 0.005) recvItems.push({ c: 'blue', i: 'file', tt: i.client || 'عميل', ss: `${i.kind} ${i.number} – ${dmy(i.date)}${paid > 0.005 ? ` (محصّل ${fmt(paid)})` : ''}`, am: rem });
+  });
   people().forEach(p => { const b = balance(p); if (b.bal > 0.005) recvItems.push({ c: 'green', i: 'wallet', tt: p, ss: 'المتبقي في عهدته', am: b.bal }); });
   const item = x => `<div class="item"><span class="ic ${x.c}">${ic(x.i)}</span><div style="min-width:0"><div class="tt">${esc(x.tt)}</div><div class="ss">${esc(x.ss)}</div></div><div class="am">${num(fmt(x.am))}</div></div>`;
   $('#view').innerHTML = `<div class="grid">
