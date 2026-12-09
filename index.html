@@ -1067,8 +1067,28 @@ function expensesReport(prj) {
 }
 
 function vatReport(from, to, prj) {
-  const inP = r => inPrj(r, prj) && r.date >= from && r.date <= to;
-  const inv = byDate((S.db.invoices || []).filter(inP)), pur = byDate((S.db.expenses || []).filter(e => inP(e) && e.vat > 0));
+  const inP = r => inPrj(r, prj) && (!from || r.date >= from) && (!to || r.date <= to);
+  const vInC = AX && AX.byLink['sys:vat_in'], vOutC = AX && AX.byLink['sys:vat_out'], vSetC = AX && AX.byLink['sys:vat_settle'];
+  const manIn = [], manOut = [];
+  if (AX && (vInC || vOutC)) {
+    manualEntries(prj).filter(e => (!from || e.date >= from) && (!to || e.date <= to)).forEach(e => {
+      if (vSetC && e.lines.some(l => l.a === vSetC)) return;
+      const vIn = vInC ? r2(sum(e.lines.filter(l => l.a === vInC), 'v')) : 0;
+      if (Math.abs(vIn) >= 0.005) {
+        const base = vIn > 0
+          ? r2(sum(e.lines.filter(l => l.a !== vInC && l.a !== vOutC && l.v > 0), 'v'))
+          : -r2(sum(e.lines.filter(l => l.a !== vInC && l.a !== vOutC && l.v < 0 && acctType(l.a) === 'مصروفات'), l => -l.v));
+        manIn.push({ date: e.date, no: e.no, desc: e.desc, doc: e.label + (e.ref ? ' – ' + e.ref : ''), amount: r2(base + vIn), vat: vIn });
+      }
+      const vOut = vOutC ? r2(sum(e.lines.filter(l => l.a === vOutC), l => -l.v)) : 0;
+      if (Math.abs(vOut) >= 0.005) {
+        const base = r2(sum(e.lines.filter(l => l.a !== vOutC && l.a !== vInC && acctType(l.a) === 'إيرادات'), l => -l.v));
+        manOut.push({ date: e.date, no: e.no, kind: 'قيد', number: e.label, client: e.desc, net: base, vat: vOut, total: r2(base + vOut) });
+      }
+    });
+  }
+  const inv = byDate((S.db.invoices || []).filter(inP).concat(manOut));
+  const pur = byDate((S.db.expenses || []).filter(e => inP(e) && e.vat > 0).concat(manIn));
   const sN = sum(inv, i => sign(i) * i.net), sV = sum(inv, i => sign(i) * i.vat), pV = sum(pur, 'vat'), pN = r2(sum(pur, 'amount') - pV), due = r2(sV - pV), co = company();
   let h = rHead('تقرير الإقرار الضريبي – ضريبة القيمة المضافة', `${dmy(from)} – ${dmy(to)}`) +
     `<div class="r-meta" style="margin-top:-2mm"><div><span class="l">المكلف:</span><b>${esc(co['اسم المؤسسة'])}</b></div><div><span class="l">الرقم الضريبي:</span><b>${num(esc(co['الرقم الضريبي']))}</b></div></div>` +
