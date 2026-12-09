@@ -173,19 +173,42 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
   background:rgba(255,255,255,.10);color:#fff;font-size:15px;text-align:center;outline:none;transition:.2s}
 .otp-email-inp::placeholder{color:rgba(255,255,255,.45)}
 .otp-email-inp:focus{border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.15);box-shadow:0 0 0 3px rgba(255,255,255,.10)}
-.ml-stage{position:relative;height:126px;margin:10px 0 12px;display:grid;place-items:center}
-.ml-ring{width:94px;height:94px;border-radius:24px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);position:relative;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
-.ml-ring::after{content:'';position:absolute;inset:-6px;border-radius:28px;border:1px solid rgba(255,255,255,.22);animation:ml-pulse 2.2s ease-in-out infinite;pointer-events:none}
-.ml-stage.verified .ml-ring::after{display:none}
-.ml-icon{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.32);box-shadow:0 12px 26px rgba(0,0,0,.28),inset 0 1px 2px rgba(255,255,255,.4);transition:background .35s ease,box-shadow .35s ease,border-color .35s ease}
-.ml-icon svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ml-icon .ml-chk{display:none;stroke-width:3.2;stroke-dasharray:38;stroke-dashoffset:38}
-.ml-stage.verified .ml-icon{background:linear-gradient(160deg,#4be293,#26b569);border-color:rgba(255,255,255,.5);box-shadow:0 12px 28px rgba(38,181,105,.55),inset 0 1px 2px rgba(255,255,255,.55)}
-.ml-stage.verified .ml-mail{display:none}
-.ml-stage.verified .ml-chk{display:block;animation:otp-draw .42s .08s ease forwards}
+.otp-stage{position:relative;height:152px;margin:10px 0 14px;direction:ltr;user-select:none}
+.otp-hidden-inp{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:4;cursor:text;font-size:18px;background:transparent;border:0;color:transparent;caret-color:transparent}
+.otp-beams{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;height:152px;pointer-events:none;z-index:1;opacity:0;transition:opacity .28s ease}
+.otp-beams line{stroke:rgba(164,255,204,.85);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(96,245,162,.95))}
+.otp-spark{fill:#fff;filter:drop-shadow(0 0 10px #7affb8) drop-shadow(0 0 18px #3bd685);transform-box:fill-box;transform-origin:center;transform:scale(.4);transition:transform .35s ease}
+.otp-stage.phase1 .otp-beams,.otp-stage.phase2 .otp-beams{opacity:1}
+.otp-stage.phase2 .otp-spark{transform:scale(1.45)}
+.otp-stage.phase3 .otp-beams{opacity:0;transition:opacity .18s ease}
+.otp-tile{position:absolute;left:50%;top:50%;width:44px;height:54px;margin:-27px 0 0 -22px;border-radius:14px;
+  display:grid;place-items:center;font-size:22px;font-weight:700;color:#fff;z-index:2;pointer-events:none;
+  background:rgba(255,255,255,.09);border:1.2px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px rgba(0,0,0,.22);
+  transform:translate3d(var(--tx,0px),var(--ty,0px),0) scale(var(--sc,1));
+  transition:transform .46s cubic-bezier(.22,1,.36,1),background .25s ease,border-color .25s ease,box-shadow .25s ease,opacity .25s ease}
+.otp-tile.filled{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.32)}
+.otp-tile.active{border:1.8px solid rgba(255,255,255,.78);background:rgba(255,255,255,.14);
+  box-shadow:0 0 0 4px rgba(255,255,255,.08),0 8px 20px rgba(255,122,69,.26),inset 0 -10px 16px rgba(255,122,69,.16)}
+.otp-caret{width:2.5px;height:24px;border-radius:2px;background:#ff7a45;box-shadow:0 0 10px rgba(255,122,69,.9);animation:otp-blink 1s step-end infinite}
+@keyframes otp-blink{0%,100%{opacity:1}50%{opacity:0}}
+.otp-stage.err{animation:otp-shake .42s cubic-bezier(.36,.07,.19,.97)}
+.otp-stage.err .otp-tile{border-color:rgba(255,107,107,.85);background:rgba(214,69,69,.22);box-shadow:0 0 14px rgba(214,69,69,.32)}
+@keyframes otp-shake{0%,100%{transform:translateX(0)}18%,54%{transform:translateX(-9px)}36%,72%{transform:translateX(9px)}90%{transform:translateX(-4px)}}
+.otp-stage.phase1 .otp-tile,.otp-stage.phase2 .otp-tile{background:rgba(44,154,92,.44);border-color:rgba(104,238,162,.78);
+  box-shadow:0 0 18px rgba(59,214,133,.36),inset 0 1px 0 rgba(255,255,255,.32)}
+.otp-stage.phase3 .otp-tile{--tx:0px!important;--ty:0px!important;--sc:.28;opacity:0;transition:transform .28s ease-in,opacity .22s ease-in}
+.otp-check-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.5);width:94px;height:94px;border-radius:24px;
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);opacity:0;pointer-events:none;z-index:3;
+  transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s ease}
+.otp-stage.phase3 .otp-check-wrap{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.otp-check-box{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#4be293,#26b569);border:1px solid rgba(255,255,255,.45);
+  box-shadow:0 12px 28px rgba(38,181,105,.52),inset 0 1px 2px rgba(255,255,255,.55)}
+.otp-check-box svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.otp-check-box path{stroke-dasharray:38;stroke-dashoffset:38}
+.otp-stage.phase3 .otp-check-box path{animation:otp-draw .42s .12s ease forwards}
 @keyframes otp-draw{to{stroke-dashoffset:0}}
-@keyframes ml-pulse{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.16);opacity:.1}}
-.ml-hint{font-size:13px;color:rgba(255,255,255,.82);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:11px 14px;line-height:1.7;margin:6px 0 4px}
 .otp-btn{width:100%;height:48px;border:1px solid rgba(255,255,255,.16);border-radius:16px;font-weight:700;font-size:15px;cursor:pointer;
   display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;transition:.25s;
   background:rgba(255,255,255,.14);color:rgba(255,255,255,.78)}
@@ -333,30 +356,34 @@ button.tg:hover{background:rgba(0,0,0,.06)}
     <div class="otp-brand">حسابات مؤسسة رفوف الإنشاء</div>
 
     <form id="gate-step-email">
-      <h2>تسجيل الدخول</h2>
-      <p class="otp-sub">أدخل بريدك الإلكتروني لإرسال رابط الدخول المباشر</p>
+      <h2>تسجيل الدخول بالرمز</h2>
+      <p class="otp-sub">أدخل بريدك الإلكتروني لإرسال رمز التحقق</p>
       <input id="gate-email" class="otp-email-inp" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required>
-      <button id="btn-send-link" class="otp-btn ready" type="submit">إرسال رابط الدخول</button>
+      <button id="btn-send-otp" class="otp-btn ready" type="submit">إرسال رمز التحقق</button>
       <div id="gate-err-email" class="otp-err"></div>
     </form>
 
-    <div id="gate-step-sent" hidden>
-      <h2 id="ml-title">تحقق من بريدك الإلكتروني</h2>
-      <p class="otp-sub" id="ml-sub">أرسلنا رابط الدخول المباشر إلى<br>
+    <form id="gate-step-otp" hidden>
+      <h2>تحقق من بريدك الإلكتروني</h2>
+      <p class="otp-sub">أدخل الرمز المكون من 6 أرقام المرسل إلى<br>
         <span id="otp-masked-email" class="otp-pill"></span>
         <button id="otp-change-email" class="otp-chg" type="button">تغيير</button>
       </p>
-      <div id="ml-stage" class="ml-stage">
-        <div class="ml-ring"><div class="ml-icon">
-          <svg class="ml-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
-          <svg class="ml-chk" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
-        </div></div>
+      <div id="otp-stage" class="otp-stage">
+        <input id="otp-input" class="otp-hidden-inp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="رمز التحقق">
+        <svg class="otp-beams" viewBox="0 0 340 152" aria-hidden="true">
+          <line x1="170" y1="76" x2="104" y2="32"/><line x1="170" y1="76" x2="170" y2="32"/><line x1="170" y1="76" x2="236" y2="32"/>
+          <line x1="170" y1="76" x2="104" y2="120"/><line x1="170" y1="76" x2="170" y2="120"/><line x1="170" y1="76" x2="236" y2="120"/>
+          <circle class="otp-spark" cx="170" cy="76" r="6"/>
+        </svg>
+        <div class="otp-tile" data-i="0"></div><div class="otp-tile" data-i="1"></div><div class="otp-tile" data-i="2"></div>
+        <div class="otp-tile" data-i="3"></div><div class="otp-tile" data-i="4"></div><div class="otp-tile" data-i="5"></div>
+        <div class="otp-check-wrap"><div class="otp-check-box"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div></div>
       </div>
-      <div id="ml-hint" class="ml-hint">افتح الرسالة واضغط على زر <bdi dir="ltr"><b>Sign in</b></bdi> ليفتح النظام مباشرة</div>
-      <button id="btn-ml-status" class="otp-btn verified" type="button" hidden>✓ &nbsp;تم الدخول</button>
+      <button id="btn-verify-otp" class="otp-btn" type="submit">تحقق من الرمز</button>
       <div id="gate-err" class="otp-err"></div>
       <div class="otp-footer" id="otp-footer"></div>
-    </div>
+    </form>
   </div>
 </div>
 
@@ -1966,8 +1993,11 @@ function renderSettings() {
   };
 }
 
-/* ---------- boot + Glassy Magic Link ---------- */
-const MSTATE = { email: '', timer: null, secs: 0, entering: false, waitTimer: null };
+/* ---------- boot + Glassy OTP ---------- */
+const OTP_ROW = [[-125, 0], [-75, 0], [-25, 0], [25, 0], [75, 0], [125, 0]];
+const OTP_P1  = [[-66, -44], [0, -44], [66, -44], [-66, 44], [0, 44], [66, 44]];
+const OTP_P2  = [[-40, -26], [0, -26], [40, -26], [-40, 26], [0, 26], [40, 26]];
+const OSTATE  = { email: '', timer: null, secs: 0, phaseTimers: [], busy: false };
 
 function maskEmail(em) {
   const parts = String(em || '').split('@');
@@ -1977,101 +2007,139 @@ function maskEmail(em) {
   if (u.length <= 4) return u.charAt(0) + '•••' + u.slice(-1) + '@' + d;
   return u.slice(0, 2) + '••••' + u.slice(-2) + '@' + d;
 }
-function clearWaitTimer() {
-  if (MSTATE.waitTimer) { clearTimeout(MSTATE.waitTimer); MSTATE.waitTimer = null; }
+function normDigits(s) {
+  return String(s || '').replace(/[٠-٩]/g, c => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(c)]).replace(/\D/g, '').slice(0, 6);
+}
+function placeTiles(coords) {
+  $('#otp-stage').querySelectorAll('.otp-tile').forEach((el, i) => {
+    el.style.setProperty('--tx', coords[i][0] + 'px');
+    el.style.setProperty('--ty', coords[i][1] + 'px');
+    el.style.setProperty('--sc', '1');
+  });
+}
+function renderOtpTiles() {
+  const st = $('#otp-stage'), inp = $('#otp-input');
+  const val = normDigits(inp.value);
+  if (inp.value !== val) inp.value = val;
+  const activeIdx = Math.min(val.length, 5);
+  const focused = document.activeElement === inp;
+  st.querySelectorAll('.otp-tile').forEach((el, i) => {
+    const ch = val[i] || '';
+    el.classList.toggle('filled', !!ch);
+    el.classList.toggle('active', !OSTATE.busy && focused && val.length < 6 && i === activeIdx);
+    el.innerHTML = ch ? esc(ch) : (!OSTATE.busy && focused && val.length < 6 && i === activeIdx ? '<span class="otp-caret"></span>' : '');
+  });
+  const btn = $('#btn-verify-otp');
+  if (!btn.classList.contains('verified')) btn.classList.toggle('ready', val.length === 6);
+}
+function clearPhaseTimers() {
+  OSTATE.phaseTimers.forEach(clearTimeout);
+  OSTATE.phaseTimers = [];
 }
 function stopResendTimer() {
-  if (MSTATE.timer) { clearInterval(MSTATE.timer); MSTATE.timer = null; }
+  if (OSTATE.timer) { clearInterval(OSTATE.timer); OSTATE.timer = null; }
 }
 function renderFooter() {
   const f = $('#otp-footer');
-  if (O_SECS() > 0) {
-    const mm = Math.floor(MSTATE.secs / 60), ss = String(MSTATE.secs % 60).padStart(2, '0');
-    f.innerHTML = `<span>لم تصلك الرسالة؟</span><span class="otp-spin"></span><span>إعادة الإرسال بعد <bdi class="num">${mm}:${ss}</bdi></span>`;
+  if (OSTATE.secs > 0) {
+    const mm = Math.floor(OSTATE.secs / 60), ss = String(OSTATE.secs % 60).padStart(2, '0');
+    f.innerHTML = `<span>لم يصلك الرمز؟</span><span class="otp-spin"></span><span>إعادة الإرسال بعد <bdi class="num">${mm}:${ss}</bdi></span>`;
   } else {
-    f.innerHTML = `<span>لم تصلك الرسالة؟</span><button type="button" class="otp-resend-btn" id="btn-resend-link">إعادة إرسال الرابط</button>`;
-    $('#btn-resend-link').onclick = () => sendMagicLink(MSTATE.email, true);
+    f.innerHTML = `<span>لم يصلك الرمز؟</span><button type="button" class="otp-resend-btn" id="btn-resend-otp">إعادة إرسال الرمز</button>`;
+    $('#btn-resend-otp').onclick = () => sendOtp(OSTATE.email, true);
   }
 }
-function O_SECS() { return MSTATE.secs; }
 function startResendTimer(sec = 60) {
-  stopResendTimer(); MSTATE.secs = sec; renderFooter();
-  MSTATE.timer = setInterval(() => {
-    MSTATE.secs = Math.max(0, MSTATE.secs - 1);
+  stopResendTimer(); OSTATE.secs = sec; renderFooter();
+  OSTATE.timer = setInterval(() => {
+    OSTATE.secs = Math.max(0, OSTATE.secs - 1);
     renderFooter();
-    if (MSTATE.secs === 0) stopResendTimer();
+    if (OSTATE.secs === 0) stopResendTimer();
   }, 1000);
 }
-function resetMagicStage() {
-  clearWaitTimer();
-  $('#ml-stage').classList.remove('verified');
-  $('#ml-title').textContent = 'تحقق من بريدك الإلكتروني';
-  $('#ml-sub').hidden = false;
-  $('#ml-hint').innerHTML = 'افتح الرسالة واضغط على زر <bdi dir="ltr"><b>Sign in</b></bdi> ليفتح النظام مباشرة';
-  $('#btn-ml-status').hidden = true;
-  $('#otp-footer').hidden = false;
+function resetOtpStage() {
+  clearPhaseTimers(); OSTATE.busy = false;
+  const st = $('#otp-stage'), btn = $('#btn-verify-otp'), inp = $('#otp-input');
+  st.classList.remove('err', 'phase1', 'phase2', 'phase3');
+  placeTiles(OTP_ROW);
+  inp.disabled = false; inp.value = '';
+  btn.disabled = false; btn.classList.remove('verified', 'ready');
+  btn.textContent = 'تحقق من الرمز';
   $('#gate-err').textContent = '';
+  renderOtpTiles();
 }
-async function sendMagicLink(email, isResend) {
+async function sendOtp(email, isResend) {
   const errEl = isResend ? $('#gate-err') : $('#gate-err-email');
-  const btn = isResend ? $('#btn-resend-link') : $('#btn-send-link');
+  const btn = isResend ? $('#btn-resend-otp') : $('#btn-send-otp');
   errEl.textContent = '';
   if (btn) { btn.disabled = true; if (!isResend) btn.textContent = 'جاري الإرسال…'; }
   try {
     if (!sb) throw new Error('إعدادات الاتصال بقاعدة البيانات مش موجودة');
-    const redirectTo = window.location.origin + window.location.pathname;
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirectTo } });
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
     if (error) {
       const m = String(error.message || '');
       if (/signups not allowed/i.test(m)) errEl.textContent = 'هذا البريد الإلكتروني غير مسجل في النظام';
-      else if (/rate limit|security purposes|once every/i.test(m)) errEl.textContent = 'انتظر دقيقة قبل طلب رابط جديد';
-      else errEl.textContent = m || 'تعذر إرسال رابط الدخول';
+      else if (/email rate limit/i.test(m)) errEl.textContent = 'تم تجاوز حد إرسال الرسائل، حاول بعد قليل';
+      else if (/rate limit|security purposes|once every/i.test(m)) errEl.textContent = 'انتظر دقيقة قبل طلب رمز جديد';
+      else errEl.textContent = m || 'تعذر إرسال الرمز';
       return;
     }
-    MSTATE.email = email;
+    OSTATE.email = email;
     $('#otp-masked-email').textContent = maskEmail(email);
     $('#gate-step-email').hidden = true;
-    $('#gate-step-sent').hidden = false;
-    resetMagicStage();
+    $('#gate-step-otp').hidden = false;
+    resetOtpStage();
     startResendTimer(60);
-    if (isResend) toast('تم إرسال رابط جديد إلى بريدك');
+    setTimeout(() => $('#otp-input').focus(), 60);
+    if (isResend) toast('تم إرسال رمز جديد إلى بريدك');
   } catch (x) {
     errEl.textContent = x.message || 'حصل خطأ غير متوقع';
   } finally {
-    if (btn && !isResend) { btn.disabled = false; btn.textContent = 'إرسال رابط الدخول'; }
+    if (btn && !isResend) { btn.disabled = false; btn.textContent = 'إرسال رمز التحقق'; }
   }
 }
-function playVerifiedAndBoot() {
-  if (MSTATE.entering) return;
-  MSTATE.entering = true;
-  clearWaitTimer();
-  stopResendTimer();
-  $('#gate').hidden = false;
-  $('#gate-step-email').hidden = true;
-  $('#gate-step-sent').hidden = false;
-  $('#ml-title').textContent = 'تم تأكيد الدخول';
-  $('#ml-sub').hidden = !MSTATE.email;
-  $('#ml-stage').classList.add('verified');
-  $('#ml-hint').textContent = 'جاري فتح النظام…';
-  $('#btn-ml-status').hidden = false;
-  $('#otp-footer').hidden = true;
-  $('#gate-err').textContent = '';
-  setTimeout(async () => {
-    try { await boot(); } finally { MSTATE.entering = false; }
-  }, 700);
-}
-function parseAuthUrl() {
-  const hp = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
-  const sp = new URLSearchParams(window.location.search || '');
-  const err = hp.get('error') || sp.get('error');
-  const code = hp.get('error_code') || sp.get('error_code') || '';
-  const desc = hp.get('error_description') || sp.get('error_description') || '';
-  if (err || code) {
-    try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
-    return { error: /otp_expired|expired/i.test(code + ' ' + desc) ? 'انتهت صلاحية رابط الدخول — أرسل رابطاً جديداً' : 'رابط الدخول غير صالح — أرسل رابطاً جديداً' };
+async function verifyOtp() {
+  if (OSTATE.busy) return;
+  const code = normDigits($('#otp-input').value);
+  if (code.length < 6) {
+    const st = $('#otp-stage');
+    st.classList.remove('err'); void st.offsetWidth; st.classList.add('err');
+    $('#gate-err').textContent = 'أدخل الرمز المكون من 6 أرقام كاملاً';
+    setTimeout(() => st.classList.remove('err'), 450);
+    return;
   }
-  if (hp.get('access_token') || sp.get('code')) return { callback: true };
-  return {};
+  OSTATE.busy = true;
+  const inp = $('#otp-input'), btn = $('#btn-verify-otp'), st = $('#otp-stage');
+  inp.disabled = true; btn.disabled = true; btn.textContent = 'جاري التحقق…'; $('#gate-err').textContent = '';
+  renderOtpTiles();
+  try {
+    if (!sb) throw new Error('إعدادات الاتصال بقاعدة البيانات مش موجودة');
+    const { error } = await sb.auth.verifyOtp({ email: OSTATE.email, token: code, type: 'email' });
+    if (error) {
+      OSTATE.busy = false;
+      inp.disabled = false; btn.disabled = false; btn.textContent = 'تحقق من الرمز';
+      st.classList.remove('err'); void st.offsetWidth; st.classList.add('err');
+      $('#gate-err').textContent = 'الرمز غير صحيح أو منتهي الصلاحية';
+      setTimeout(() => { st.classList.remove('err'); inp.value = ''; renderOtpTiles(); inp.focus(); }, 460);
+      return;
+    }
+    stopResendTimer();
+    st.classList.add('phase1'); placeTiles(OTP_P1);
+    OSTATE.phaseTimers.push(setTimeout(() => {
+      st.classList.remove('phase1'); st.classList.add('phase2'); placeTiles(OTP_P2);
+      btn.classList.add('verified'); btn.innerHTML = '✓ &nbsp;تم التحقق';
+    }, 480));
+    OSTATE.phaseTimers.push(setTimeout(() => {
+      st.classList.remove('phase2'); st.classList.add('phase3');
+    }, 920));
+    OSTATE.phaseTimers.push(setTimeout(async () => {
+      OSTATE.busy = false;
+      await boot();
+    }, 1680));
+  } catch (x) {
+    OSTATE.busy = false; inp.disabled = false; btn.disabled = false; btn.textContent = 'تحقق من الرمز';
+    $('#gate-err').textContent = x.message || 'فشل التحقق';
+  }
 }
 
 async function logout() {
@@ -2079,8 +2147,8 @@ async function logout() {
   S.key = ''; S.db = null; $('#app').hidden = true; $('#dock').hidden = true; showGate('');
 }
 function showGate(msg) {
-  stopResendTimer(); MSTATE.entering = false; resetMagicStage();
-  $('#gate-step-sent').hidden = true;
+  stopResendTimer(); resetOtpStage();
+  $('#gate-step-otp').hidden = true;
   $('#gate-step-email').hidden = false;
   $('#gate-err-email').textContent = msg || '';
   $('#gate').hidden = false;
@@ -2119,56 +2187,30 @@ $('#gate-step-email').addEventListener('submit', e => {
   const email = $('#gate-email').value.trim();
   if (!email) return;
   if (window.__MOCK_API__) { S.key = email; boot(); return; }
-  sendMagicLink(email, false);
+  sendOtp(email, false);
 });
+$('#gate-step-otp').addEventListener('submit', e => { e.preventDefault(); verifyOtp(); });
 $('#otp-change-email').onclick = () => {
-  stopResendTimer(); resetMagicStage();
-  $('#gate-step-sent').hidden = true;
+  stopResendTimer(); resetOtpStage();
+  $('#gate-step-otp').hidden = true;
   $('#gate-step-email').hidden = false;
   $('#gate-err-email').textContent = '';
   setTimeout(() => $('#gate-email').focus(), 50);
 };
+const _otpInp = $('#otp-input');
+_otpInp.addEventListener('input', () => {
+  $('#gate-err').textContent = '';
+  renderOtpTiles();
+  if (normDigits(_otpInp.value).length === 6 && !OSTATE.busy) {
+    setTimeout(() => { if (normDigits(_otpInp.value).length === 6 && !OSTATE.busy) verifyOtp(); }, 130);
+  }
+});
+_otpInp.addEventListener('focus', renderOtpTiles);
+_otpInp.addEventListener('blur', renderOtpTiles);
+placeTiles(OTP_ROW);
 store.del('rafouf_key');
 S.project = store.get('rafouf_prj');
-
-async function initAuth() {
-  const u = parseAuthUrl();
-  if (u.error) return showGate(u.error);
-  if (sb) {
-    sb.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' && session && !S.db && !MSTATE.entering) {
-        try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
-        playVerifiedAndBoot();
-      }
-    });
-  }
-  if (u.callback && sb) {
-    $('#gate-step-email').hidden = true;
-    $('#gate-step-sent').hidden = false;
-    $('#ml-sub').hidden = true;
-    $('#ml-stage').classList.remove('verified');
-    $('#ml-title').textContent = 'جاري التحقق من رابط الدخول…';
-    $('#ml-hint').textContent = 'لحظات ونفتح النظام…';
-    $('#btn-ml-status').hidden = true;
-    $('#otp-footer').hidden = true;
-    $('#gate').hidden = false;
-    const { data: { session } } = await sb.auth.getSession();
-    if (session) {
-      try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
-      playVerifiedAndBoot();
-      return;
-    }
-    MSTATE.waitTimer = setTimeout(() => {
-      if (!S.db && !MSTATE.entering) {
-        try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
-        showGate('انتهت صلاحية رابط الدخول — أرسل رابطاً جديداً');
-      }
-    }, 5000);
-    return;
-  }
-  boot();
-}
-initAuth();
+boot();
 </script>
 </body>
 </html>
