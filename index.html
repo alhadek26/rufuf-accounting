@@ -151,12 +151,77 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
 .form .check{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px;margin-top:20px}
 .sheet .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
 .sheet .err{color:var(--red);font-size:13px;margin-top:8px}
-.gate{position:fixed;inset:0;display:grid;place-items:center;padding:16px;z-index:60}
-.gate .box{width:min(380px,100%);background:rgba(255,255,255,.7);border:1px solid var(--edge);border-radius:26px;padding:26px;text-align:center;
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow)}
-.gate img{width:120px;margin-bottom:6px}
-.gate h2{margin:0 0 4px;font-size:18px}
-.gate input{width:100%;border:1px solid #d9dde5;border-radius:12px;padding:11px 14px;margin:14px 0 10px;text-align:center;font-size:15px;background:#fff}
+.gate{position:fixed;inset:0;display:grid;place-items:center;padding:16px;z-index:60;background:rgba(18,14,10,.26);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.otp-card{width:min(394px,100%);border-radius:30px;padding:28px 24px 24px;text-align:center;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(155deg,rgba(68,58,49,.82) 0%,rgba(34,28,24,.90) 56%,rgba(58,47,36,.84) 100%);
+  border:1px solid rgba(255,255,255,.24);
+  backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);
+  box-shadow:0 28px 70px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.28)}
+.otp-badge{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.22),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.24);box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.25)}
+.otp-badge svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.otp-dot{position:absolute;top:15px;right:14px;width:9px;height:9px;border-radius:50%;background:#ff5b3b;border:1.5px solid #3c3229;box-shadow:0 0 8px rgba(255,91,59,.9)}
+.otp-brand{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.3px;margin-bottom:4px}
+.otp-card h2{margin:0 0 6px;font-size:21px;font-weight:700;color:#fff}
+.otp-sub{font-size:13px;color:rgba(255,255,255,.70);margin:0 0 16px;line-height:1.6}
+.otp-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;padding:3px 12px;font-size:12px;color:#fff;margin-top:4px;direction:ltr}
+.otp-chg{border:0;background:none;color:#8cc8ff;font-size:12px;font-weight:600;cursor:pointer;padding:2px 6px;margin-inline-start:4px}
+.otp-chg:hover{text-decoration:underline}
+.otp-email-inp{width:100%;height:48px;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:0 16px;
+  background:rgba(255,255,255,.10);color:#fff;font-size:15px;text-align:center;outline:none;transition:.2s}
+.otp-email-inp::placeholder{color:rgba(255,255,255,.45)}
+.otp-email-inp:focus{border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.15);box-shadow:0 0 0 3px rgba(255,255,255,.10)}
+.otp-stage{position:relative;height:152px;margin:10px 0 14px;direction:ltr;user-select:none}
+.otp-hidden-inp{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:4;cursor:text;font-size:18px;background:transparent;border:0;color:transparent;caret-color:transparent}
+.otp-beams{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;height:152px;pointer-events:none;z-index:1;opacity:0;transition:opacity .28s ease}
+.otp-beams line{stroke:rgba(164,255,204,.85);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(96,245,162,.95))}
+.otp-spark{fill:#fff;filter:drop-shadow(0 0 10px #7affb8) drop-shadow(0 0 18px #3bd685);transform-box:fill-box;transform-origin:center;transform:scale(.4);transition:transform .35s ease}
+.otp-stage.phase1 .otp-beams,.otp-stage.phase2 .otp-beams{opacity:1}
+.otp-stage.phase2 .otp-spark{transform:scale(1.45)}
+.otp-stage.phase3 .otp-beams{opacity:0;transition:opacity .18s ease}
+.otp-tile{position:absolute;left:50%;top:50%;width:44px;height:54px;margin:-27px 0 0 -22px;border-radius:14px;
+  display:grid;place-items:center;font-size:22px;font-weight:700;color:#fff;z-index:2;pointer-events:none;
+  background:rgba(255,255,255,.09);border:1.2px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px rgba(0,0,0,.22);
+  transform:translate3d(var(--tx,0px),var(--ty,0px),0) scale(var(--sc,1));
+  transition:transform .46s cubic-bezier(.22,1,.36,1),background .25s ease,border-color .25s ease,box-shadow .25s ease,opacity .25s ease}
+.otp-tile.filled{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.32)}
+.otp-tile.active{border:1.8px solid rgba(255,255,255,.78);background:rgba(255,255,255,.14);
+  box-shadow:0 0 0 4px rgba(255,255,255,.08),0 8px 20px rgba(255,122,69,.26),inset 0 -10px 16px rgba(255,122,69,.16)}
+.otp-caret{width:2.5px;height:24px;border-radius:2px;background:#ff7a45;box-shadow:0 0 10px rgba(255,122,69,.9);animation:otp-blink 1s step-end infinite}
+@keyframes otp-blink{0%,100%{opacity:1}50%{opacity:0}}
+.otp-stage.err{animation:otp-shake .42s cubic-bezier(.36,.07,.19,.97)}
+.otp-stage.err .otp-tile{border-color:rgba(255,107,107,.85);background:rgba(214,69,69,.22);box-shadow:0 0 14px rgba(214,69,69,.32)}
+@keyframes otp-shake{0%,100%{transform:translateX(0)}18%,54%{transform:translateX(-9px)}36%,72%{transform:translateX(9px)}90%{transform:translateX(-4px)}}
+.otp-stage.phase1 .otp-tile,.otp-stage.phase2 .otp-tile{background:rgba(44,154,92,.44);border-color:rgba(104,238,162,.78);
+  box-shadow:0 0 18px rgba(59,214,133,.36),inset 0 1px 0 rgba(255,255,255,.32)}
+.otp-stage.phase3 .otp-tile{--tx:0px!important;--ty:0px!important;--sc:.28;opacity:0;transition:transform .28s ease-in,opacity .22s ease-in}
+.otp-check-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.5);width:94px;height:94px;border-radius:24px;
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);opacity:0;pointer-events:none;z-index:3;
+  transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s ease}
+.otp-stage.phase3 .otp-check-wrap{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.otp-check-box{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#4be293,#26b569);border:1px solid rgba(255,255,255,.45);
+  box-shadow:0 12px 28px rgba(38,181,105,.52),inset 0 1px 2px rgba(255,255,255,.55)}
+.otp-check-box svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.otp-check-box path{stroke-dasharray:38;stroke-dashoffset:38}
+.otp-stage.phase3 .otp-check-box path{animation:otp-draw .42s .12s ease forwards}
+@keyframes otp-draw{to{stroke-dashoffset:0}}
+.otp-btn{width:100%;height:48px;border:1px solid rgba(255,255,255,.16);border-radius:16px;font-weight:700;font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;transition:.25s;
+  background:rgba(255,255,255,.14);color:rgba(255,255,255,.78)}
+.otp-btn:hover:not(:disabled){background:rgba(255,255,255,.22);color:#fff}
+.otp-btn.ready{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.38);color:#fff}
+.otp-btn.verified{background:linear-gradient(180deg,#3cd684,#27b96b);border-color:rgba(170,255,205,.65);color:#fff;box-shadow:0 8px 24px rgba(39,185,107,.45)}
+.otp-btn:disabled{cursor:default;opacity:.78}
+.otp-err{color:#ff9b9b;font-size:13px;min-height:20px;margin-top:10px}
+.otp-footer{margin-top:10px;font-size:12px;color:rgba(255,255,255,.64);display:flex;align-items:center;justify-content:center;gap:6px}
+.otp-spin{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:rgba(255,255,255,.85);animation:otp-rot 1.1s linear infinite}
+@keyframes otp-rot{to{transform:rotate(360deg)}}
+.otp-resend-btn{border:0;background:none;color:#8cc8ff;font-weight:700;font-size:12px;cursor:pointer;padding:2px 4px}
+.otp-resend-btn:hover{text-decoration:underline}
 .dock{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;z-index:40;
   background:rgba(255,255,255,.72);border:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 30px rgba(31,41,64,.18);max-width:calc(100vw - 24px);overflow-x:auto}
 .dock button{border:0;background:transparent;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;color:#3b4456;white-space:nowrap}
@@ -283,15 +348,43 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 </head>
 <body>
 <div id="gate" class="gate" hidden>
-  <form class="box" id="gate-form">
-    <img src="data:image/png;base64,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" alt="">
-    <h2>حسابات مؤسسة رفوف الإنشاء</h2>
-    <div class="muted" style="font-size:13px">سجّل دخولك عشان تدخل</div>
-    <input id="gate-email" type="email" autocomplete="username" placeholder="البريد الإلكتروني" required style="margin:14px 0 0">
-    <input id="gate-key" type="password" autocomplete="current-password" placeholder="الباسورد" style="margin:8px 0 10px" required>
-    <button class="btn primary" style="width:100%;justify-content:center" type="submit">دخول</button>
-    <div id="gate-err" class="err" style="color:var(--red);font-size:13px;margin-top:10px"></div>
-  </form>
+  <div class="otp-card">
+    <div class="otp-badge">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
+      <span class="otp-dot"></span>
+    </div>
+    <div class="otp-brand">حسابات مؤسسة رفوف الإنشاء</div>
+
+    <form id="gate-step-email">
+      <h2>تسجيل الدخول بالرمز</h2>
+      <p class="otp-sub">أدخل بريدك الإلكتروني لإرسال رمز التحقق</p>
+      <input id="gate-email" class="otp-email-inp" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required>
+      <button id="btn-send-otp" class="otp-btn ready" type="submit">إرسال رمز التحقق</button>
+      <div id="gate-err-email" class="otp-err"></div>
+    </form>
+
+    <form id="gate-step-otp" hidden>
+      <h2>تحقق من بريدك الإلكتروني</h2>
+      <p class="otp-sub">أدخل الرمز المكون من 6 أرقام المرسل إلى<br>
+        <span id="otp-masked-email" class="otp-pill"></span>
+        <button id="otp-change-email" class="otp-chg" type="button">تغيير</button>
+      </p>
+      <div id="otp-stage" class="otp-stage">
+        <input id="otp-input" class="otp-hidden-inp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="رمز التحقق">
+        <svg class="otp-beams" viewBox="0 0 340 152" aria-hidden="true">
+          <line x1="170" y1="76" x2="104" y2="32"/><line x1="170" y1="76" x2="170" y2="32"/><line x1="170" y1="76" x2="236" y2="32"/>
+          <line x1="170" y1="76" x2="104" y2="120"/><line x1="170" y1="76" x2="170" y2="120"/><line x1="170" y1="76" x2="236" y2="120"/>
+          <circle class="otp-spark" cx="170" cy="76" r="6"/>
+        </svg>
+        <div class="otp-tile" data-i="0"></div><div class="otp-tile" data-i="1"></div><div class="otp-tile" data-i="2"></div>
+        <div class="otp-tile" data-i="3"></div><div class="otp-tile" data-i="4"></div><div class="otp-tile" data-i="5"></div>
+        <div class="otp-check-wrap"><div class="otp-check-box"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div></div>
+      </div>
+      <button id="btn-verify-otp" class="otp-btn" type="submit">تحقق من الرمز</button>
+      <div id="gate-err" class="otp-err"></div>
+      <div class="otp-footer" id="otp-footer"></div>
+    </form>
+  </div>
 </div>
 
 <div id="app" class="app" hidden>
@@ -1900,18 +1993,165 @@ function renderSettings() {
   };
 }
 
-/* ---------- boot ---------- */
+/* ---------- boot + Glassy OTP ---------- */
+const OTP_ROW = [[-125, 0], [-75, 0], [-25, 0], [25, 0], [75, 0], [125, 0]];
+const OTP_P1  = [[-66, -44], [0, -44], [66, -44], [-66, 44], [0, 44], [66, 44]];
+const OTP_P2  = [[-40, -26], [0, -26], [40, -26], [-40, 26], [0, 26], [40, 26]];
+const OSTATE  = { email: '', timer: null, secs: 0, phaseTimers: [], busy: false };
+
+function maskEmail(em) {
+  const parts = String(em || '').split('@');
+  if (parts.length !== 2) return em;
+  const u = parts[0], d = parts[1];
+  if (u.length <= 2) return u.charAt(0) + '•••@' + d;
+  if (u.length <= 4) return u.charAt(0) + '•••' + u.slice(-1) + '@' + d;
+  return u.slice(0, 2) + '••••' + u.slice(-2) + '@' + d;
+}
+function normDigits(s) {
+  return String(s || '').replace(/[٠-٩]/g, c => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(c)]).replace(/\D/g, '').slice(0, 6);
+}
+function placeTiles(coords) {
+  $('#otp-stage').querySelectorAll('.otp-tile').forEach((el, i) => {
+    el.style.setProperty('--tx', coords[i][0] + 'px');
+    el.style.setProperty('--ty', coords[i][1] + 'px');
+    el.style.setProperty('--sc', '1');
+  });
+}
+function renderOtpTiles() {
+  const st = $('#otp-stage'), inp = $('#otp-input');
+  const val = normDigits(inp.value);
+  if (inp.value !== val) inp.value = val;
+  const activeIdx = Math.min(val.length, 5);
+  const focused = document.activeElement === inp;
+  st.querySelectorAll('.otp-tile').forEach((el, i) => {
+    const ch = val[i] || '';
+    el.classList.toggle('filled', !!ch);
+    el.classList.toggle('active', !OSTATE.busy && focused && val.length < 6 && i === activeIdx);
+    el.innerHTML = ch ? esc(ch) : (!OSTATE.busy && focused && val.length < 6 && i === activeIdx ? '<span class="otp-caret"></span>' : '');
+  });
+  const btn = $('#btn-verify-otp');
+  if (!btn.classList.contains('verified')) btn.classList.toggle('ready', val.length === 6);
+}
+function clearPhaseTimers() {
+  OSTATE.phaseTimers.forEach(clearTimeout);
+  OSTATE.phaseTimers = [];
+}
+function stopResendTimer() {
+  if (OSTATE.timer) { clearInterval(OSTATE.timer); OSTATE.timer = null; }
+}
+function renderFooter() {
+  const f = $('#otp-footer');
+  if (OSTATE.secs > 0) {
+    const mm = Math.floor(OSTATE.secs / 60), ss = String(OSTATE.secs % 60).padStart(2, '0');
+    f.innerHTML = `<span>لم يصلك الرمز؟</span><span class="otp-spin"></span><span>إعادة الإرسال بعد <bdi class="num">${mm}:${ss}</bdi></span>`;
+  } else {
+    f.innerHTML = `<span>لم يصلك الرمز؟</span><button type="button" class="otp-resend-btn" id="btn-resend-otp">إعادة إرسال الرمز</button>`;
+    $('#btn-resend-otp').onclick = () => sendOtp(OSTATE.email, true);
+  }
+}
+function startResendTimer(sec = 60) {
+  stopResendTimer(); OSTATE.secs = sec; renderFooter();
+  OSTATE.timer = setInterval(() => {
+    OSTATE.secs = Math.max(0, OSTATE.secs - 1);
+    renderFooter();
+    if (OSTATE.secs === 0) stopResendTimer();
+  }, 1000);
+}
+function resetOtpStage() {
+  clearPhaseTimers(); OSTATE.busy = false;
+  const st = $('#otp-stage'), btn = $('#btn-verify-otp'), inp = $('#otp-input');
+  st.classList.remove('err', 'phase1', 'phase2', 'phase3');
+  placeTiles(OTP_ROW);
+  inp.disabled = false; inp.value = '';
+  btn.disabled = false; btn.classList.remove('verified', 'ready');
+  btn.textContent = 'تحقق من الرمز';
+  $('#gate-err').textContent = '';
+  renderOtpTiles();
+}
+async function sendOtp(email, isResend) {
+  const errEl = isResend ? $('#gate-err') : $('#gate-err-email');
+  const btn = isResend ? $('#btn-resend-otp') : $('#btn-send-otp');
+  errEl.textContent = '';
+  if (btn) { btn.disabled = true; if (!isResend) btn.textContent = 'جاري الإرسال…'; }
+  try {
+    if (!sb) throw new Error('إعدادات الاتصال بقاعدة البيانات مش موجودة');
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    if (error) {
+      const m = String(error.message || '');
+      if (/signups not allowed/i.test(m)) errEl.textContent = 'هذا البريد الإلكتروني غير مسجل في النظام';
+      else if (/rate limit|security purposes|once every/i.test(m)) errEl.textContent = 'انتظر دقيقة قبل طلب رمز جديد';
+      else errEl.textContent = m || 'تعذر إرسال الرمز';
+      return;
+    }
+    OSTATE.email = email;
+    $('#otp-masked-email').textContent = maskEmail(email);
+    $('#gate-step-email').hidden = true;
+    $('#gate-step-otp').hidden = false;
+    resetOtpStage();
+    startResendTimer(60);
+    setTimeout(() => $('#otp-input').focus(), 60);
+    if (isResend) toast('تم إرسال رمز جديد إلى بريدك');
+  } catch (x) {
+    errEl.textContent = x.message || 'حصل خطأ غير متوقع';
+  } finally {
+    if (btn && !isResend) { btn.disabled = false; btn.textContent = 'إرسال رمز التحقق'; }
+  }
+}
+async function verifyOtp() {
+  if (OSTATE.busy) return;
+  const code = normDigits($('#otp-input').value);
+  if (code.length < 6) {
+    const st = $('#otp-stage');
+    st.classList.remove('err'); void st.offsetWidth; st.classList.add('err');
+    $('#gate-err').textContent = 'أدخل الرمز المكون من 6 أرقام كاملاً';
+    setTimeout(() => st.classList.remove('err'), 450);
+    return;
+  }
+  OSTATE.busy = true;
+  const inp = $('#otp-input'), btn = $('#btn-verify-otp'), st = $('#otp-stage');
+  inp.disabled = true; btn.disabled = true; btn.textContent = 'جاري التحقق…'; $('#gate-err').textContent = '';
+  renderOtpTiles();
+  try {
+    if (!sb) throw new Error('إعدادات الاتصال بقاعدة البيانات مش موجودة');
+    const { error } = await sb.auth.verifyOtp({ email: OSTATE.email, token: code, type: 'email' });
+    if (error) {
+      OSTATE.busy = false;
+      inp.disabled = false; btn.disabled = false; btn.textContent = 'تحقق من الرمز';
+      st.classList.remove('err'); void st.offsetWidth; st.classList.add('err');
+      $('#gate-err').textContent = 'الرمز غير صحيح أو منتهي الصلاحية';
+      setTimeout(() => { st.classList.remove('err'); inp.value = ''; renderOtpTiles(); inp.focus(); }, 460);
+      return;
+    }
+    stopResendTimer();
+    st.classList.add('phase1'); placeTiles(OTP_P1);
+    OSTATE.phaseTimers.push(setTimeout(() => {
+      st.classList.remove('phase1'); st.classList.add('phase2'); placeTiles(OTP_P2);
+      btn.classList.add('verified'); btn.innerHTML = '✓ &nbsp;تم التحقق';
+    }, 480));
+    OSTATE.phaseTimers.push(setTimeout(() => {
+      st.classList.remove('phase2'); st.classList.add('phase3');
+    }, 920));
+    OSTATE.phaseTimers.push(setTimeout(async () => {
+      OSTATE.busy = false;
+      await boot();
+    }, 1680));
+  } catch (x) {
+    OSTATE.busy = false; inp.disabled = false; btn.disabled = false; btn.textContent = 'تحقق من الرمز';
+    $('#gate-err').textContent = x.message || 'فشل التحقق';
+  }
+}
+
 async function logout() {
   if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
   S.key = ''; S.db = null; $('#app').hidden = true; $('#dock').hidden = true; showGate('');
 }
 function showGate(msg) {
-  $('#gate').hidden = false; $('#gate-err').textContent = msg || '';
-  setTimeout(() => {
-    const em = $('#gate-email');
-    if (em && !em.value.trim()) em.focus();
-    else $('#gate-key').focus();
-  }, 50);
+  stopResendTimer(); resetOtpStage();
+  $('#gate-step-otp').hidden = true;
+  $('#gate-step-email').hidden = false;
+  $('#gate-err-email').textContent = msg || '';
+  $('#gate').hidden = false;
+  setTimeout(() => $('#gate-email').focus(), 50);
 }
 async function boot(refresh) {
   if (!window.__MOCK_API__) {
@@ -1940,29 +2180,33 @@ async function boot(refresh) {
     else { $('#app').hidden = true; showGate(e.message); }
   }
 }
-$('#gate-form').addEventListener('submit', async e => {
+
+$('#gate-step-email').addEventListener('submit', e => {
   e.preventDefault();
   const email = $('#gate-email').value.trim();
-  const password = $('#gate-key').value;
-  if (!email || !password) return;
-  if (window.__MOCK_API__) { S.key = password; store.set('rafouf_key', S.key); boot(); return; }
-  if (!sb) return ($('#gate-err').textContent = 'إعدادات الاتصال بقاعدة البيانات مش موجودة');
-  const btn = $('#gate-form button[type="submit"]');
-  btn.disabled = true; btn.textContent = 'جاري الدخول…'; $('#gate-err').textContent = '';
-  try {
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) {
-      $('#gate-err').textContent = /invalid login credentials/i.test(error.message)
-        ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
-        : (error.message || 'فشل تسجيل الدخول');
-      return;
-    }
-    $('#gate-key').value = '';
-    await boot();
-  } finally {
-    btn.disabled = false; btn.textContent = 'دخول';
+  if (!email) return;
+  if (window.__MOCK_API__) { S.key = email; boot(); return; }
+  sendOtp(email, false);
+});
+$('#gate-step-otp').addEventListener('submit', e => { e.preventDefault(); verifyOtp(); });
+$('#otp-change-email').onclick = () => {
+  stopResendTimer(); resetOtpStage();
+  $('#gate-step-otp').hidden = true;
+  $('#gate-step-email').hidden = false;
+  $('#gate-err-email').textContent = '';
+  setTimeout(() => $('#gate-email').focus(), 50);
+};
+const _otpInp = $('#otp-input');
+_otpInp.addEventListener('input', () => {
+  $('#gate-err').textContent = '';
+  renderOtpTiles();
+  if (normDigits(_otpInp.value).length === 6 && !OSTATE.busy) {
+    setTimeout(() => { if (normDigits(_otpInp.value).length === 6 && !OSTATE.busy) verifyOtp(); }, 130);
   }
 });
+_otpInp.addEventListener('focus', renderOtpTiles);
+_otpInp.addEventListener('blur', renderOtpTiles);
+placeTiles(OTP_ROW);
 store.del('rafouf_key');
 S.project = store.get('rafouf_prj');
 boot();
