@@ -611,3 +611,107 @@ GRANT EXECUTE ON FUNCTION public.save_app_settings(jsonb) TO authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM PUBLIC, anon;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO authenticated;
+
+-- ============ أجور اللحامين (welders_wages) ============
+-- أجور اللحامين: اللحامين، الأمتار اليومية، وتوزيع الدفعات اللي متسجلة من غير اسم
+create table public.welders (
+  id text primary key,
+  no integer not null,
+  project text not null default '',
+  name text not null check (btrim(name) <> ''),
+  aliases jsonb not null default '[]'::jsonb check (jsonb_typeof(aliases) = 'array'),
+  rate numeric(10,2) not null default 50 check (rate >= 0),
+  unique (project, name)
+);
+create table public.weld_meters (
+  welder_id text not null references public.welders(id) on delete restrict,
+  date date not null,
+  meters numeric(10,2) not null check (meters > 0 and meters <= 500),
+  rate numeric(10,2) not null check (rate >= 0),
+  primary key (welder_id, date)
+);
+create index weld_meters_date_idx on public.weld_meters (date);
+create table public.weld_splits (
+  worker_id text not null references public.workers(id) on delete cascade,
+  welder_id text not null references public.welders(id) on delete restrict,
+  amount numeric(14,2) not null check (amount > 0),
+  primary key (worker_id, welder_id)
+);
+create index weld_splits_welder_idx on public.weld_splits (welder_id);
+
+do $$ declare t text; begin
+  foreach t in array array['welders','weld_meters','weld_splits'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('create policy %I on public.%I for select to authenticated using (private.is_active_member())', t||'_select', t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (private.is_admin())', t||'_insert', t);
+    execute format('create policy %I on public.%I for update to authenticated using (private.is_admin()) with check (private.is_admin())', t||'_update', t);
+    execute format('create policy %I on public.%I for delete to authenticated using (private.is_admin())', t||'_delete', t);
+    execute format('revoke all on public.%I from public, anon, authenticated', t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+  end loop;
+end $$;
+
+-- أمتار يوم واحد: صفر أو فاضي يمسح خانة اليوم. السعر المسجل على يوم قديم ما يتغيرش
+create function public.save_weld_day(p_date date, p_rows jsonb) returns jsonb
+language plpgsql set search_path = '' as $$
+declare x jsonb; m numeric; w public.welders%rowtype;
+begin
+  if not private.is_admin() then raise exception 'غير مصرح لك بالتعديل'; end if;
+  if p_date is null then raise exception 'التاريخ مطلوب'; end if;
+  if p_rows is null or jsonb_typeof(p_rows) <> 'array' then raise exception 'بيانات الأمتار مش صحيحة'; end if;
+  for x in select value from jsonb_array_elements(p_rows) loop
+    select * into w from public.welders where id = x->>'welder_id';
+    if w.id is null then raise exception 'اللحام مش موجود'; end if;
+    m := round(coalesce(nullif(btrim(x->>'meters'),''),'0')::numeric, 2);
+    if m < 0 or m > 500 then raise exception 'أمتار % مش منطقية: %', w.name, m; end if;
+    if m = 0 then delete from public.weld_meters where welder_id = w.id and date = p_date;
+    else insert into public.weld_meters(welder_id, date, meters, rate) values (w.id, p_date, m, w.rate)
+      on conflict (welder_id, date) do update set meters = excluded.meters;
+    end if;
+  end loop;
+  return (select coalesce(jsonb_agg(to_jsonb(d)), '[]'::jsonb) from public.weld_meters d where d.date = p_date);
+end $$;
+
+-- لحام جديد أو تعديل. لو السعر اتغير، بيتطبق على الأيام من p_rate_from وطالع بس
+create function public.save_welder(p_rec jsonb, p_rate_from date default null) returns jsonb
+language plpgsql set search_path = '' as $$
+declare v_id text := nullif(p_rec->>'id',''); v_name text := btrim(coalesce(p_rec->>'name','')); v_prj text := btrim(coalesce(p_rec->>'project',''));
+  v_rate numeric := round(coalesce(nullif(p_rec->>'rate',''),'0')::numeric, 2); v_al jsonb := coalesce(p_rec->'aliases','[]'::jsonb); o public.welders%rowtype; clash text;
+begin
+  if not private.is_admin() then raise exception 'غير مصرح لك بالتعديل'; end if;
+  if v_name = '' then raise exception 'اسم اللحام مطلوب'; end if;
+  if v_prj = '' then raise exception 'المشروع مطلوب'; end if;
+  if v_rate <= 0 then raise exception 'سعر المتر لازم يكون أكبر من صفر'; end if;
+  perform pg_advisory_xact_lock(hashtext('public.welders'));
+  select w.name into clash from public.welders w where w.project = v_prj and w.id is distinct from v_id
+    and (w.name = v_name or w.aliases ? v_name or v_al ? w.name or exists (select 1 from jsonb_array_elements_text(v_al) a where w.aliases ? a)) limit 1;
+  if clash is not null then raise exception 'الاسم ده مربوط بلحام تاني: %', clash; end if;
+  if v_id is null then
+    insert into public.welders(id, no, project, name, aliases, rate)
+    select 'wd' || lpad((coalesce(max(no),0)+1)::text, 4, '0'), coalesce(max(no),0)+1, v_prj, v_name, v_al, v_rate from public.welders
+    returning * into o;
+  else
+    update public.welders set project = v_prj, name = v_name, aliases = v_al, rate = v_rate where id = v_id returning * into o;
+    if o.id is null then raise exception 'اللحام مش موجود'; end if;
+    if p_rate_from is not null then update public.weld_meters set rate = v_rate where welder_id = v_id and date >= p_rate_from; end if;
+  end if;
+  return to_jsonb(o);
+end $$;
+
+-- توزيع دفعة متسجلة من غير اسم لحام
+create function public.save_weld_split(p_worker_id text, p_rows jsonb) returns jsonb
+language plpgsql set search_path = '' as $$
+declare w public.workers%rowtype; t numeric;
+begin
+  if not private.is_admin() then raise exception 'غير مصرح لك بالتعديل'; end if;
+  select * into w from public.workers where id = p_worker_id for update;
+  if w.id is null then raise exception 'الدفعة مش موجودة'; end if;
+  select coalesce(sum(round((x->>'amount')::numeric,2)),0) into t from jsonb_array_elements(coalesce(p_rows,'[]'::jsonb)) x;
+  if t > w.amount then raise exception 'المجموع أكبر من مبلغ الدفعة'; end if;
+  delete from public.weld_splits where worker_id = p_worker_id;
+  insert into public.weld_splits(worker_id, welder_id, amount)
+  select p_worker_id, x->>'welder_id', round((x->>'amount')::numeric,2) from jsonb_array_elements(coalesce(p_rows,'[]'::jsonb)) x where round((x->>'amount')::numeric,2) > 0;
+  return (select coalesce(jsonb_agg(to_jsonb(s)), '[]'::jsonb) from public.weld_splits s where s.worker_id = p_worker_id);
+end $$;
+revoke all on function public.save_weld_day(date,jsonb), public.save_welder(jsonb,date), public.save_weld_split(text,jsonb) from public, anon;
+grant execute on function public.save_weld_day(date,jsonb), public.save_welder(jsonb,date), public.save_weld_split(text,jsonb) to authenticated;

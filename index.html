@@ -126,6 +126,20 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
 .tbl .small{display:block;font-size:11px;color:var(--muted)}
 .tag{display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#eef0f4;color:#4a5263}
 .tag.ok{background:#d8f2e7;color:#0d7a52}.tag.no{background:#fde4d8;color:#b24a20}
+.wmon{gap:4px;padding:4px 6px}.wmon button{border:0;background:transparent;width:34px;height:34px;border-radius:10px;cursor:pointer;display:grid;place-items:center}.wmon button:hover{background:#fff}.wmon b{min-width:104px;text-align:center}
+.wseg{margin-bottom:12px;flex-wrap:wrap}.wseg button{padding:8px 16px;font-size:13px;font-weight:600}
+.tbl th.c,.tbl td.c{text-align:center}.tbl tfoot td{background:#e3e9f1;font-weight:700;border:0;white-space:nowrap}
+
+table.wgrid{font-size:12px;min-width:0;width:max-content}.wgrid th,.wgrid td{padding:5px 3px;vertical-align:middle}.wgrid th.c{min-width:38px}.wgrid .wd{display:block;font-size:10px;font-weight:400;opacity:.7}
+.wgrid .nm{position:sticky;right:0;z-index:2;text-align:right;padding:5px 10px;min-width:150px;max-width:190px}.wgrid td.nm{background:#f6f7fa}.wgrid th.nm{background:#2f3546}.wgrid tfoot td.nm{background:#e3e9f1}
+.wgrid td.fri{background:rgba(0,0,0,.045)}.wgrid th.fri{background:#4a5468}.wgrid td.hit{background:#fdeedd;font-weight:700}
+.wgrid input{width:38px;height:28px;border:1px solid transparent;border-radius:7px;background:transparent;text-align:center;font-size:12px;outline:none;font-variant-numeric:tabular-nums}.wgrid tr{cursor:default!important}
+.wgrid input:hover{border-color:#cfd5df;background:#fff}.wgrid input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(31,122,224,.15)}.wgrid input.busy{opacity:.4}
+.wopen .mini{border:1px solid #e3cf8d;background:#fff;border-radius:9px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.wopen>div{width:100%}.wo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
+.wdl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.wdl label{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#fff;border:1px solid #e4e7ed;border-radius:12px;padding:6px 10px;font-size:13px}.wdl input{width:84px;flex:none;border:1px solid #d9dde5;border-radius:9px;padding:7px 8px;text-align:center;font-size:15px;outline:none}.wdl input:focus{border-color:var(--blue)}.wdt{margin-top:10px;font-size:14px}
+.wbar{display:grid;grid-template-columns:minmax(110px,220px) 1fr 90px;gap:10px;align-items:center;font-size:12.5px;padding:3px 0}.wbar i{display:block;height:14px;border-radius:7px;background:rgba(0,0,0,.05)}.wbar u{display:block;height:100%;border-radius:7px;background:var(--blue)}.wbar b{text-align:left}
+@media(max-width:640px){.wdl{grid-template-columns:1fr}.wbar{grid-template-columns:110px 1fr 76px}.wgrid .nm{min-width:104px;max-width:118px;white-space:normal}}
 .empty{padding:30px;text-align:center;color:var(--muted)}
 
 /* ---------- reports ---------- */
@@ -438,6 +452,7 @@ const store = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e)
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 
 const ICONS = {
+  weld: '<path d="M4 20l8-8"/><path d="M11 9l4 4 5-5-4-4z"/><path d="M3 15l1.5 1M8 21l1 .5M3 20.5h.01"/>',
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', wallet: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h2M3 9h18"/>',
   swap: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>', users: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 5"/>',
   file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -480,6 +495,7 @@ function tafqeet(v) {
 }
 
 /* ---------- API (Supabase) ---------- */
+const mapWeld = r => { const o = Object.assign({}, r); ['no', 'rate', 'meters', 'amount'].forEach(k => { if (o[k] !== undefined) o[k] = Number(o[k] || 0); }); return o; };
 async function apiCall(req) {
   if (window.__MOCK_API__) return window.__MOCK_API__(Object.assign({}, req, { key: S.key }));
   if (!sb) throw new Error('إعدادات الاتصال بقاعدة البيانات مش موجودة');
@@ -500,6 +516,8 @@ async function apiCall(req) {
       sb.from('journal_lines').select('id,entry,no,date,project,desc,ref,account,debit,credit,memo,kind,vno').order('no').limit(5000),
       sb.from('bank_statements').select('id,date,type,party,details,ref,credit,debit,balance').order('date').order('id').limit(5000)
     ]);
+    const weldAll = async (t, cols, ord) => { const out = []; for (let i = 0; ; i += 1000) { let q = sb.from(t).select(cols); ord.forEach(o => (q = q.order(o))); const { data, error } = await q.range(i, i + 999); if (error) throw new Error(error.message); out.push(...data); if (data.length < 1000) return out; } };
+    const [wdR, wmR, wsR] = await Promise.all([weldAll('welders', 'id,no,project,name,aliases,rate', ['no']), weldAll('weld_meters', 'welder_id,date,meters,rate', ['date', 'welder_id']), weldAll('weld_splits', 'worker_id,welder_id,amount', ['worker_id', 'welder_id'])]);
     for (const r of [profR, compR, setR, accR, expR, cusR, wrkR, invR, jrnR, bnkR]) {
       if (r.error) throw new Error(r.error.message || 'حصل خطأ في تحميل البيانات');
     }
@@ -535,7 +553,8 @@ async function apiCall(req) {
       workers: (wrkR.data || []).map(mapWrk),
       invoices: (invR.data || []).map(mapInv),
       journal: (jrnR.data || []).map(mapJrn),
-      bank: (bnkR.data || []).map(mapBnk)
+      bank: (bnkR.data || []).map(mapBnk),
+      welders: wdR.map(mapWeld), weldMeters: wmR.map(mapWeld), weldSplits: wsR.map(mapWeld)
     };
   }
   if (act === 'save') {
@@ -561,6 +580,12 @@ async function apiCall(req) {
       no: Number(r.no), debit: Number(r.debit || 0), credit: Number(r.credit || 0),
       vno: r.vno == null ? '' : Number(r.vno)
     }));
+  }
+  if (act === 'saveWeldDay' || act === 'saveWelder' || act === 'saveWeldSplit') {
+    const { data, error } = act === 'saveWeldDay' ? await sb.rpc('save_weld_day', { p_date: req.date, p_rows: req.rows })
+      : act === 'saveWelder' ? await sb.rpc('save_welder', { p_rec: req.record, p_rate_from: req.from }) : await sb.rpc('save_weld_split', { p_worker_id: req.id, p_rows: req.rows });
+    if (error) throw new Error(error.message || 'حصل خطأ في الحفظ');
+    return Array.isArray(data) ? data.map(mapWeld) : mapWeld(data);
   }
   if (act === 'deleteEntry') {
     const { error } = await sb.from('journal_lines').delete().eq('entry', req.id);
@@ -752,7 +777,7 @@ function bars(items) {
 }
 
 /* ---------- shell ---------- */
-const VIEWS = [['home', 'الرئيسية', 'home'], ['expenses', 'المصروفات', 'wallet'], ['custody', 'العهد', 'swap'], ['workers', 'العمال', 'users'],
+const VIEWS = [['home', 'الرئيسية', 'home'], ['expenses', 'المصروفات', 'wallet'], ['custody', 'العهد', 'swap'], ['workers', 'العمال', 'users'], ['welders', 'اللحامين', 'weld'],
   ['invoices', 'الفواتير', 'file'], ['vouchers', 'السندات', 'receipt'], ['journal', 'القيود', 'book'], ['accounts', 'الحسابات', 'tree'], ['reports', 'التقارير', 'chart']];
 // screens the view-only user (استاذ محمد) doesn't get
 const ADMIN_VIEWS = ['settings', 'journal', 'accounts'], ADMIN_REPORTS = ['ledger', 'trial', 'voucher', 'bank'];
@@ -779,7 +804,7 @@ function renderShell() {
   $('#dock').innerHTML = VIEWS.filter(([k]) => isAdmin() || !ADMIN_VIEWS.includes(k)).map(([k, l, i]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}">${ic(i)}<span>${l}</span></button>`).join('') +
     (isAdmin() ? `<button class="plus" id="dock-plus" title="إضافة">${ic('plus')}</button>` : '');
   $('#dock').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
-  if (isAdmin()) $('#dock-plus').onclick = () => (TABLES[S.view] ? openForm(S.view) : S.view === 'journal' ? openEntry() : S.view === 'accounts' ? openAccount() : quickAdd());
+  if (isAdmin()) $('#dock-plus').onclick = () => (TABLES[S.view] ? openForm(S.view) : S.view === 'journal' ? openEntry() : S.view === 'accounts' ? openAccount() : S.view === 'welders' ? openWeldDay(weldFilter()) : quickAdd());
   $('#rail').innerHTML = `<button data-v="home" class="${S.view === 'home' ? 'on' : ''}" title="الرئيسية">${ic('home')}</button>
     <button data-v="reports" class="${S.view === 'reports' ? 'on' : ''}" title="التقارير">${ic('print')}</button>
     <button id="rail-refresh" title="تحديث">${ic('refresh')}</button><div class="sep"></div>
@@ -798,7 +823,7 @@ function render() {
   const v = S.view;
   $('#hello').hidden = v !== 'home';
   if (v === 'home') renderHome(); else if (TABLES[v]) renderTable(v); else if (v === 'reports') renderReports(); else if (v === 'settings') renderSettings();
-  else if (v === 'journal') renderJournal(); else if (v === 'accounts') renderAccounts(); else if (v === 'vouchers') renderVouchers();
+  else if (v === 'journal') renderJournal(); else if (v === 'accounts') renderAccounts(); else if (v === 'vouchers') renderVouchers(); else if (v === 'welders') renderWelders();
 }
 function quickAdd() {
   if (!isAdmin()) return;
@@ -964,6 +989,11 @@ function options(list, val) {
   const l = list.slice(); if (val && !l.includes(val)) l.unshift(val);
   return l.map(o => `<option value="${escA(o)}" ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('');
 }
+function workerNames() {
+  const l = (S.db.settings.workers || []).slice();
+  (S.db.welders || []).forEach(w => { if (![w.name].concat(w.aliases || []).some(n => l.includes(n))) l.push(w.name); });
+  return l;
+}
 function fieldHtml(f, rec) {
   const [k, label, type, req, wide] = f, v = rec[k] ?? '', st = S.db.settings;
   let input;
@@ -972,15 +1002,15 @@ function fieldHtml(f, rec) {
   else if (type === 'text') input = `<input type="text" name="${k}" value="${escA(v)}" ${req ? 'required' : ''}>`;
   else {
     const list = type === 'project' ? st.projects || [] : type === 'payer' ? people().concat([CO]) : type === 'from' ? [CO].concat(people()) : type === 'to' ? people().concat([CO])
-      : type === 'wtype' ? WORKER_TYPES : type === 'kind' ? ['فاتورة', 'إشعار دائن'] : type === 'status' ? ['غير محصّلة', 'محصّلة'] : st[type.split(':')[1]] || [];
+      : type === 'wtype' ? WORKER_TYPES : type === 'kind' ? ['فاتورة', 'إشعار دائن'] : type === 'status' ? ['غير محصّلة', 'محصّلة'] : type === 'list:workers' ? workerNames() : st[type.split(':')[1]] || [];
     input = `<select name="${k}" ${req ? 'required' : ''}>${req ? '' : '<option value=""></option>'}${options(list, v)}</select>`;
   }
   return `<label class="${wide ? 'wide' : ''}">${label}${req ? ' *' : ''}${input}</label>`;
 }
-function openForm(name, rec) {
+function openForm(name, rec, pre) {
   if (!isAdmin()) return;
   const def = TABLES[name], isNew = !rec;
-  rec = Object.assign({}, rec || { date: todayIso(), project: S.project || (S.db.settings.projects || [])[0] || '', status: 'غير محصّلة', kind: 'فاتورة' });
+  rec = Object.assign({}, rec || { date: todayIso(), project: S.project || (S.db.settings.projects || [])[0] || '', status: 'غير محصّلة', kind: 'فاتورة' }, pre || {});
   const extra = name === 'expenses' ? `<label class="check"><input type="checkbox" id="taxinv" ${rec.vat > 0 || isNew ? 'checked' : ''}> فاتورة ضريبية – احسب الضريبة 15% تلقائي</label>` : '';
   openSheet(`<h3>${isNew ? def.single + ' جديد' : 'تعديل ' + def.single + ` <span class="muted" style="font-size:13px">رقم ${def.prefix}-${rec.no}</span>`}</h3>
     <form class="form" id="rec-form">${def.fields.map(f => fieldHtml(f, rec)).join('')}${extra}</form>
@@ -1408,6 +1438,188 @@ function printNow(body) {
     <table class="pr-wrap"><thead><tr><td><div style="height:44mm"></div></td></tr></thead><tbody><tr><td><div class="rep">${body}</div></td></tr></tbody>
     <tfoot><tr><td><div style="height:22mm"></div></td></tr></tfoot></table>`;
   setTimeout(() => window.print(), 60);
+}
+
+/* ---------- welders' wages: metres per day, advances, net pay ---------- */
+const WELD_PAID = ['سلفة', 'راتب', 'تصفية'], WDAYS = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+const monthDays = m => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate();
+const dayIso = (m, d) => `${m}-${String(d).padStart(2, '0')}`;
+const shiftMonth = (m, n) => { const d = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const mt = v => String(r2(v));
+const weldProjects = () => [...new Set((S.db.welders || []).map(w => w.project))];
+// كل دفعات العمال في المشروع: اللي باسم لحام بتتخصم منه، واللي متسجلة من غير اسم بتتوزع يدوي
+function weldPayments(prj) {
+  const ws = (S.db.welders || []).filter(w => w.project === prj), byName = {}, by = {}, open = [];
+  ws.forEach(w => [w.name].concat(w.aliases || []).forEach(n => (byName[String(n).trim()] = w.id)));
+  (S.db.workers || []).filter(r => r.project === prj && WELD_PAID.includes(r.type)).forEach(r => {
+    const sp = (S.db.weldSplits || []).filter(s => s.worker_id === r.id);
+    const add = (id, amount) => (by[id] = by[id] || []).push({ id: r.id, date: r.date, amount, type: r.type, desc: r.desc, payer: r.payer, r });
+    if (sp.length) { sp.forEach(s => add(s.welder_id, s.amount)); const left = r2(r.amount - sum(sp, 'amount')); if (left > 0.005) open.push({ r, left }); }
+    else if (byName[String(r.worker).trim()]) add(byName[String(r.worker).trim()], r.amount);
+    else open.push({ r, left: r.amount });
+  });
+  return { by, open };
+}
+function weldMonth(prj, m) {
+  const P = weldPayments(prj), from = m + '-01', met = {};
+  (S.db.weldMeters || []).forEach(x => (met[x.welder_id] = met[x.welder_id] || []).push(x));
+  const rows = (S.db.welders || []).filter(w => w.project === prj).sort((a, b) => a.no - b.no).map(w => {
+    const M = met[w.id] || [], pay = P.by[w.id] || [], cur = M.filter(x => x.date.startsWith(m)), adv = byDate(pay.filter(x => x.date.startsWith(m)));
+    const prev = r2(sum(M.filter(x => x.date < from), x => x.meters * x.rate) - sum(pay.filter(x => x.date < from), 'amount'));
+    const days = {}, advDays = {}; cur.forEach(x => (days[Number(x.date.slice(8))] = x.meters)); adv.forEach(x => { const d = Number(x.date.slice(8)); advDays[d] = r2((advDays[d] || 0) + x.amount); });
+    const meters = sum(cur, 'meters'), wage = sum(cur, x => x.meters * x.rate), paid = sum(adv, 'amount'), rates = [...new Set(cur.map(x => x.rate))];
+    return { w, days, advDays, adv, meters, wage, paid, prev, net: r2(prev + wage - paid), rate: rates.length > 1 ? 'مختلف' : fmt(rates.length ? rates[0] : w.rate), active: cur.length || adv.length || Math.abs(prev) > 0.005 };
+  });
+  return { rows, open: P.open.filter(o => o.r.date < shiftMonth(m, 1) + '-01'), T: { meters: sum(rows, 'meters'), wage: sum(rows, 'wage'), paid: sum(rows, 'paid'), prev: sum(rows, 'prev'), net: sum(rows, 'net'), owe: sum(rows.filter(r => r.net < 0), r => -r.net) } };
+}
+const weldStatus = r => (r.net > 0.005 ? '<span class="tag no">للصرف</span>' : r.net < -0.005 ? '<span class="tag tc">عليه</span>' : r.wage || r.paid ? '<span class="tag ok">خالص</span>' : '');
+function weldFilter() {
+  const f = S.filters.welders = S.filters.welders || { m: '', prj: '', tab: 'sum' }, prjs = weldProjects();
+  if (S.project && (prjs.includes(S.project) || !prjs.length)) f.prj = S.project;
+  if (!prjs.includes(f.prj)) f.prj = prjs.includes(S.project) ? S.project : prjs[0] || S.project || (S.db.settings.projects || [])[0] || '';
+  if (!f.m) { const ids = new Set((S.db.welders || []).filter(w => w.project === f.prj).map(w => w.id)), last = (S.db.weldMeters || []).filter(x => ids.has(x.welder_id)).map(x => x.date).sort().pop(); f.m = (last || todayIso()).slice(0, 7); }
+  return f;
+}
+function renderWelders() {
+  const f = weldFilter(), A = isAdmin(), prjs = weldProjects(), W = weldMonth(f.prj, f.m), n = monthDays(f.m), T = W.T;
+  const list = W.rows.filter(r => r.active || f.tab === 'days' || f.m >= todayIso().slice(0, 7)), prevCol = list.some(r => Math.abs(r.prev) > 0.005), D = Array.from({ length: n }, (_, i) => i + 1);
+  const dow = d => new Date(dayIso(f.m, d) + 'T12:00:00').getDay(), dh = d => `<th class="c ${dow(d) === 5 ? 'fri' : ''}">${d}<span class="wd">${WDAYS[dow(d)]}</span></th>`;
+  const nm = r => `<td class="nm"><b>${esc(r.w.name)}</b></td>`;
+  let body = '';
+  if (f.tab === 'sum') body = list.length ? `<table class="tbl"><thead><tr><th class="c">م</th><th>اسم اللحام</th><th class="n">الأمتار</th><th class="n">سعر المتر</th><th class="n">الأجر</th>${prevCol ? '<th class="n">رصيد سابق</th>' : ''}<th class="c">عدد السلف</th><th class="n">السلف والمدفوع</th><th>آخر دفعة</th><th class="n">الصافي المستحق</th><th>الحالة</th></tr></thead><tbody>
+      ${list.map((r, i) => `<tr data-w="${escA(r.w.id)}"><td class="c">${i + 1}</td><td><b>${esc(r.w.name)}</b></td><td class="n">${num(mt(r.meters))}</td><td class="n">${/\d/.test(r.rate) ? num(r.rate) : r.rate}</td><td class="n">${num(fmt(r.wage))}</td>${prevCol ? `<td class="n">${num(fmtN(r.prev))}</td>` : ''}<td class="c">${r.adv.length || '–'}</td><td class="n">${r.paid ? num(fmt(r.paid)) : '–'}</td><td>${r.adv.length ? num(dmy(r.adv[r.adv.length - 1].date)) : '–'}</td><td class="n"><b>${num(fmtN(r.net))}</b></td><td>${weldStatus(r)}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td></td><td>الإجمالي</td><td class="n">${num(mt(T.meters))}</td><td></td><td class="n">${num(fmt(T.wage))}</td>${prevCol ? `<td class="n">${num(fmtN(T.prev))}</td>` : ''}<td class="c">${sum(list, r => r.adv.length)}</td><td class="n">${num(fmt(T.paid))}</td><td></td><td class="n">${num(fmtN(T.net))}</td><td></td></tr></tfoot></table>` : '';
+  if (f.tab === 'days') body = list.length ? `<table class="tbl wgrid"><thead><tr><th class="nm">اسم اللحام</th>${D.map(dh).join('')}<th class="c">الإجمالي</th></tr></thead><tbody>
+      ${list.map((r, ri) => `<tr>${nm(r)}${D.map(d => `<td class="c ${dow(d) === 5 ? 'fri' : ''}">${A ? `<input inputmode="decimal" autocomplete="off" aria-label="${escA(r.w.name)} يوم ${d}" data-w="${escA(r.w.id)}" data-d="${d}" data-r="${ri}" value="${r.days[d] ? mt(r.days[d]) : ''}">` : r.days[d] ? num(mt(r.days[d])) : ''}</td>`).join('')}<td class="c" data-tw="${escA(r.w.id)}"><b>${num(mt(r.meters))}</b></td></tr>`).join('')}
+      </tbody><tfoot><tr><td class="nm">إجمالي اليوم</td>${D.map(d => `<td class="c ${dow(d) === 5 ? 'fri' : ''}" data-td="${d}">${num(mt(sum(list, r => r.days[d] || 0)))}</td>`).join('')}<td class="c" data-tt>${num(mt(T.meters))}</td></tr></tfoot></table>` : '';
+  if (f.tab === 'adv') body = list.some(r => r.adv.length) ? `<table class="tbl wgrid"><thead><tr><th class="nm">اسم اللحام</th>${D.map(dh).join('')}<th class="c">العدد</th><th class="c">الإجمالي</th></tr></thead><tbody>
+      ${list.filter(r => r.adv.length).map(r => `<tr style="cursor:default">${nm(r)}${D.map(d => `<td class="c ${dow(d) === 5 ? 'fri' : ''} ${r.advDays[d] ? 'hit' : ''}">${r.advDays[d] ? num(mt(r.advDays[d])) : ''}</td>`).join('')}<td class="c">${r.adv.length}</td><td class="c"><b>${num(mt(r.paid))}</b></td></tr>`).join('')}
+      </tbody><tfoot><tr><td class="nm">إجمالي اليوم</td>${D.map(d => { const v = sum(list, r => r.advDays[d] || 0); return `<td class="c ${dow(d) === 5 ? 'fri' : ''}">${v ? num(mt(v)) : ''}</td>`; }).join('')}<td class="c">${sum(list, r => r.adv.length)}</td><td class="c">${num(mt(T.paid))}</td></tr></tfoot></table>` : '';
+  if (f.tab === 'log') { const L = list.flatMap(r => r.adv.map(a => ({ r, a }))).sort((x, y) => (x.a.date < y.a.date ? 1 : x.a.date > y.a.date ? -1 : y.a.r.no - x.a.r.no));
+    body = L.length ? `<table class="tbl"><thead><tr><th class="c">م</th><th>التاريخ</th><th>اللحام</th><th>النوع</th><th>البيان</th><th>دفعها</th><th class="n">المبلغ</th></tr></thead><tbody>${L.map((x, i) => `<tr data-pay="${escA(x.a.id)}"><td class="c">${i + 1}</td><td>${num(dmy(x.a.date))}</td><td><b>${esc(x.r.w.name)}</b></td><td><span class="tag">${esc(x.a.type)}</span></td><td>${esc(x.a.desc)}</td><td>${esc(x.a.payer)}</td><td class="n"><b>${num(fmt(x.a.amount))}</b></td></tr>`).join('')}</tbody><tfoot><tr><td></td><td colspan="5">الإجمالي</td><td class="n">${num(fmt(T.paid))}</td></tr></tfoot></table>` : ''; }
+  const max = Math.max(1, ...list.map(r => Math.abs(r.net)));
+  $('#view').innerHTML = `<div class="toolbar"><h2>أجور اللحامين</h2><div class="spacer"></div>
+      <div class="field-inline wmon"><button id="w-prev" aria-label="الشهر اللي قبله">${ic('back')}</button><b>${monthLabel(f.m)}</b><button id="w-next" aria-label="الشهر اللي بعده">${ic('chev')}</button></div>
+      ${prjs.length > 1 ? `<label class="field-inline"><select id="w-prj">${options(prjs, f.prj)}</select></label>` : ''}
+      ${A ? `<button class="btn primary" id="w-day">${ic('plus')} أمتار يوم</button><button class="btn ghost" id="w-adv">${ic('plus')} سلفة</button><button class="btn ghost" id="w-new">${ic('plus')} لحام جديد</button>` : ''}
+      <button class="btn ghost" id="w-print">${ic('print')} طباعة</button></div>
+    <div class="sums">${[['إجمالي الأمتار', mt(T.meters)], ['إجمالي الأجور', fmt(T.wage)]].concat(prevCol ? [['رصيد سابق', fmtN(T.prev)]] : [], [['السلف والمدفوع', fmt(T.paid)], ['الصافي المستحق', fmtN(T.net)]], T.owe ? [['لحامين عليهم', fmt(T.owe)]] : []).map(([k, v]) => `<div class="sum"><div class="k">${k}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
+    ${W.open.length ? `<div class="notice wopen"><div><b>دفعات متسجلة من غير اسم لحام، ومش مخصومة من حد:</b>${W.open.map(o => `<div class="wo"><span>${num(dmy(o.r.date))} — ${esc(o.r.worker)} — ${esc(o.r.desc || o.r.type)} — دفعها ${esc(o.r.payer)} — <b>${num(fmt(o.left))}</b></span>${A ? `<button class="mini" data-split="${escA(o.r.id)}">وزّعها على اللحامين</button>` : ''}</div>`).join('')}</div></div>` : ''}
+    <div class="seg wseg">${[['sum', 'ملخص الأجور'], ['days', 'الأمتار اليومية'], ['log', 'سجل السلف'], ['adv', 'السلف حسب اليوم']].map(([k, l]) => `<button data-tab="${k}" class="${f.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="card" style="padding:8px"><div class="tbl-wrap">${body || `<div class="empty">${(S.db.welders || []).length ? 'مفيش حركات في الشهر ده' : `مفيش لحامين متسجلين${A ? '. اضغط «لحام جديد».' : ''}`}</div>`}</div></div>
+    ${f.tab === 'sum' && list.some(r => r.net) ? `<section class="card" style="margin-top:12px"><h3 style="margin:0 0 10px;font-size:15px">صافي المستحق لكل لحام (ريال)</h3>${list.filter(r => Math.abs(r.net) > 0.005).sort((a, b) => b.net - a.net).map(r => `<div class="wbar"><span>${esc(r.w.name)}</span><i><u style="width:${(100 * Math.abs(r.net) / max).toFixed(1)}%;${r.net < 0 ? 'background:var(--red)' : ''}"></u></i><b>${num(fmtN(r.net))}</b></div>`).join('')}</section>` : ''}`;
+  const V = $('#view');
+  $('#w-prev').onclick = () => { f.m = shiftMonth(f.m, -1); renderWelders(); };
+  $('#w-next').onclick = () => { f.m = shiftMonth(f.m, 1); renderWelders(); };
+  if ($('#w-prj')) $('#w-prj').onchange = e => { f.prj = e.target.value; f.m = ''; renderWelders(); };
+  V.querySelectorAll('[data-tab]').forEach(b => (b.onclick = () => { f.tab = b.dataset.tab; renderWelders(); }));
+  if (/days|adv/.test(f.tab) && V.querySelector('.wgrid') && Math.max(0, ...list.flatMap(r => Object.keys(r.days).map(Number))) > 14) V.querySelector('.tbl-wrap').scrollLeft = -9999;
+  $('#w-print').onclick = () => printNow(weldReport(f.prj, f.m));
+  if (!A) { V.querySelectorAll('tbody tr').forEach(tr => (tr.style.cursor = 'default')); return; }
+  $('#w-day').onclick = () => openWeldDay(f);
+  $('#w-new').onclick = () => openWelder(null, f);
+  $('#w-adv').onclick = () => openForm('workers', null, { project: f.prj, type: 'سلفة', method: 'كاش' });
+  V.querySelectorAll('tr[data-w]').forEach(tr => (tr.onclick = () => openWelder((S.db.welders || []).find(w => w.id === tr.dataset.w), f)));
+  V.querySelectorAll('tr[data-pay]').forEach(tr => (tr.onclick = () => { const r = S.db.workers.find(x => x.id === tr.dataset.pay); if ((S.db.weldSplits || []).some(s => s.worker_id === r.id)) openWeldSplit(r, f); else openForm('workers', r); }));
+  V.querySelectorAll('[data-split]').forEach(b => (b.onclick = () => openWeldSplit(S.db.workers.find(x => x.id === b.dataset.split), f)));
+  V.querySelectorAll('.wgrid input').forEach(inp => {
+    inp.onfocus = () => inp.select();
+    inp.onkeydown = e => {
+      const go = { Enter: [1, 0], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key]; if (!go) return;
+      e.preventDefault(); const t = V.querySelector(`.wgrid input[data-r="${Number(inp.dataset.r) + go[0]}"][data-d="${inp.dataset.d}"]`); if (t) t.focus(); else inp.blur();
+    };
+    inp.onchange = async () => {
+      const d = Number(inp.dataset.d), old = weldVal(inp.dataset.w, dayIso(f.m, d)), v = weldNum(inp.value);
+      if (v === null) { inp.value = old ? mt(old) : ''; return toast('اكتب رقم أمتار صحيح'); }
+      if (v === old) { inp.value = v ? mt(v) : ''; return; }
+      inp.classList.add('busy');
+      try { await saveWeldDay(dayIso(f.m, d), [{ welder_id: inp.dataset.w, meters: v }]); inp.value = v ? mt(v) : ''; weldTotals(f); }
+      catch (e) { inp.value = old ? mt(old) : ''; toast(e.message); }
+      inp.classList.remove('busy');
+    };
+  });
+}
+const weldVal = (w, date) => { const x = (S.db.weldMeters || []).find(m => m.welder_id === w && m.date === date); return x ? x.meters : 0; };
+const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[\u200e\u200f\s]/g, '');
+const weldNum = s => { const t = latin(s).replace(/[٫,،]/g, '.'); if (!t) return 0; return /^\d+(\.\d+)?$|^\.\d+$/.test(t) && Number(t) <= 500 ? r2(t) : null; };
+async function saveWeldDay(date, rows) {
+  const saved = await apiCall({ action: 'saveWeldDay', date, rows });
+  S.db.weldMeters = (S.db.weldMeters || []).filter(x => x.date !== date).concat(saved);
+}
+function weldTotals(f) {
+  const W = weldMonth(f.prj, f.m), V = $('#view'); if (S.view !== 'welders' || !V.querySelector('.wgrid')) return;
+  W.rows.forEach(r => { const c = V.querySelector(`[data-tw="${r.w.id}"]`); if (c) c.innerHTML = `<b>${num(mt(r.meters))}</b>`; });
+  V.querySelectorAll('[data-td]').forEach(c => (c.innerHTML = num(mt(sum(W.rows, r => r.days[Number(c.dataset.td)] || 0)))));
+  V.querySelector('[data-tt]').innerHTML = num(mt(W.T.meters));
+  const v = V.querySelectorAll('.sums .sum'), set = (k, x) => v.forEach(s => { if (s.querySelector('.k').textContent === k) s.querySelector('.v').innerHTML = num(x); });
+  set('إجمالي الأمتار', mt(W.T.meters)); set('إجمالي الأجور', fmt(W.T.wage)); set('الصافي المستحق', fmtN(W.T.net)); set('لحامين عليهم', fmt(W.T.owe));
+}
+function openWeldDay(f) {
+  if (!isAdmin()) return;
+  const ws = (S.db.welders || []).filter(w => w.project === f.prj).sort((a, b) => a.no - b.no); if (!ws.length) return openWelder(null, f);
+  const t = todayIso(), def = t.startsWith(f.m) ? t : dayIso(f.m, monthDays(f.m));
+  openSheet(`<h3>أمتار يوم</h3><form class="form" id="wd-form"><label class="wide">التاريخ (وردية الليل على اليوم اللي بدأت فيه)<input type="date" id="wd-date" value="${def}" required></label></form>
+    <div class="wdl" id="wd-list"></div><div class="wdt">إجمالي اليوم: <b id="wd-sum"></b></div><div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="wd-save">حفظ</button><div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button></div>`);
+  const L = $('#wd-list'), tot = () => ($('#wd-sum').innerHTML = `${num(mt(sum([...L.querySelectorAll('input')], i => weldNum(i.value) || 0)))} متر`);
+  const fill = () => { const d = $('#wd-date').value; L.innerHTML = ws.map(w => { const v = weldVal(w.id, d); return `<label><span>${esc(w.name)}</span><input inputmode="decimal" autocomplete="off" data-w="${escA(w.id)}" value="${v ? mt(v) : ''}" placeholder="–"></label>`; }).join(''); L.querySelectorAll('input').forEach(i => (i.oninput = tot)); tot(); };
+  $('#wd-form').onsubmit = e => e.preventDefault(); $('#wd-date').onchange = fill; fill();
+  $('#wd-save').onclick = async () => {
+    const date = $('#wd-date').value, err = $('#form-err'), rows = []; if (!date) return (err.textContent = 'اختار التاريخ');
+    for (const i of L.querySelectorAll('input')) { const v = weldNum(i.value); if (v === null) { i.focus(); return (err.textContent = 'في رقم أمتار مش صحيح'); } if (v !== weldVal(i.dataset.w, date)) rows.push({ welder_id: i.dataset.w, meters: v }); }
+    if (!rows.length) return closeSheet();
+    const b = $('#wd-save'); b.disabled = true; b.textContent = 'جاري الحفظ…';
+    try { await saveWeldDay(date, rows); f.m = date.slice(0, 7); closeSheet(); render(); toast('اتحفظ'); } catch (e) { err.textContent = e.message; b.disabled = false; b.textContent = 'حفظ'; }
+  };
+}
+function openWelder(w, f) {
+  if (!isAdmin()) return;
+  const isNew = !w, rec = Object.assign({ name: '', project: f.prj, rate: 50, aliases: [] }, w || {}), used = !isNew && ((S.db.weldMeters || []).some(x => x.welder_id === w.id) || (S.db.weldSplits || []).some(x => x.welder_id === w.id));
+  openSheet(`<h3>${isNew ? 'لحام جديد' : 'تعديل لحام'}</h3><form class="form" id="wl-form"><label class="wide">اسم اللحام *<input name="name" value="${escA(rec.name)}" required></label>
+      <label>المشروع *<select name="project" ${used ? 'disabled' : ''}>${options(S.db.settings.projects || [], rec.project)}</select></label><label>سعر المتر (ريال) *<input name="rate" type="number" step="0.01" min="0.01" inputmode="decimal" value="${escA(rec.rate)}" required></label>
+      ${isNew ? '' : `<label class="check wide" style="margin-top:0"><input type="checkbox" name="apply" checked> لو السعر اتغير، طبّقه من أول ${monthLabel(f.m)} (الشهور اللي قبله زي ما هي)</label>`}
+      <label class="wide">أسماء تانية متسجل بيها في السلف (افصل بفاصلة)<input name="aliases" value="${escA((rec.aliases || []).join('، '))}" placeholder="مثلاً: سعد الحرامي"></label></form>
+    <div class="err" id="form-err"></div><div class="foot"><button class="btn primary" id="wl-save">حفظ</button><div class="spacer"></div>${isNew || used ? '' : '<button class="btn danger" id="wl-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
+  const F = $('#wl-form'), err = $('#form-err'); F.onsubmit = e => { e.preventDefault(); $('#wl-save').click(); };
+  $('#wl-save').onclick = async () => {
+    if (!F.reportValidity()) return;
+    const e = F.elements, out = { id: rec.id || '', name: e.name.value.trim(), project: e.project.value, rate: r2(e.rate.value), aliases: [...new Set(e.aliases.value.split(/[،,]/).map(s => s.trim()).filter(s => s && s !== e.name.value.trim()))] };
+    const from = !isNew && e.apply.checked && out.rate !== rec.rate ? f.m + '-01' : null, b = $('#wl-save'); b.disabled = true;
+    try {
+      const saved = await apiCall({ action: 'saveWelder', record: out, from }), arr = (S.db.welders = S.db.welders || []), i = arr.findIndex(x => x.id === saved.id);
+      if (i >= 0) arr[i] = saved; else arr.push(saved);
+      if (from) (S.db.weldMeters || []).forEach(x => { if (x.welder_id === saved.id && x.date >= from) x.rate = saved.rate; });
+      f.prj = saved.project; closeSheet(); render(); toast('اتحفظ');
+    } catch (x) { err.textContent = x.message; b.disabled = false; }
+  };
+  if ($('#wl-del')) $('#wl-del').onclick = async ev => {
+    if (!ev.target.dataset.ok) { ev.target.dataset.ok = 1; ev.target.textContent = 'متأكد؟ احذف'; return; }
+    try { await apiCall({ action: 'delete', table: 'welders', id: rec.id }); S.db.welders = S.db.welders.filter(x => x.id !== rec.id); closeSheet(); render(); toast('اتحذف'); } catch (x) { err.textContent = x.message; }
+  };
+}
+function openWeldSplit(r, f) {
+  if (!isAdmin() || !r) return;
+  const ws = (S.db.welders || []).filter(w => w.project === r.project).sort((a, b) => a.no - b.no), cur = Object.fromEntries((S.db.weldSplits || []).filter(s => s.worker_id === r.id).map(s => [s.welder_id, s.amount]));
+  openSheet(`<h3>توزيع دفعة على اللحامين</h3><div class="muted">${num(dmy(r.date))} — ${esc(r.worker)} — ${esc(r.desc || r.type)} — دفعها ${esc(r.payer)} — <b>${num(fmt(r.amount))}</b></div>
+    <div class="wdl" id="ws-list">${ws.map(w => `<label><span>${esc(w.name)}</span><input inputmode="decimal" autocomplete="off" data-w="${escA(w.id)}" value="${cur[w.id] ? mt(cur[w.id]) : ''}" placeholder="–"></label>`).join('')}</div><div class="wdt">الباقي من غير توزيع: <b id="ws-left"></b></div>
+    <div class="err" id="form-err"></div><div class="foot"><button class="btn primary" id="ws-save">حفظ</button><button class="btn ghost" id="ws-rec">افتح الدفعة نفسها</button><div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button></div>`);
+  const I = [...$('#ws-list').querySelectorAll('input')], val = i => { const t = latin(i.value).replace(/٫/g, '.').replace(/[,،٬]/g, ''); return !t ? 0 : /^\d+(\.\d+)?$/.test(t) ? r2(t) : NaN; }, left = () => r2(r.amount - sum(I, i => val(i) || 0)), show = () => ($('#ws-left').innerHTML = num(fmtN(left())));
+  I.forEach(i => (i.oninput = show)); show();
+  $('#ws-rec').onclick = () => openForm('workers', r);
+  $('#ws-save').onclick = async () => {
+    const err = $('#form-err'); if (I.some(i => Number.isNaN(val(i)))) return (err.textContent = 'في مبلغ مش صحيح'); if (left() < -0.005) return (err.textContent = 'المجموع أكبر من مبلغ الدفعة');
+    const b = $('#ws-save'); b.disabled = true;
+    try { const saved = await apiCall({ action: 'saveWeldSplit', id: r.id, rows: I.filter(i => val(i) > 0).map(i => ({ welder_id: i.dataset.w, amount: val(i) })) }); S.db.weldSplits = (S.db.weldSplits || []).filter(s => s.worker_id !== r.id).concat(saved); closeSheet(); render(); toast('اتحفظ'); }
+    catch (e) { err.textContent = e.message; b.disabled = false; }
+  };
+}
+function weldReport(prj, m) {
+  const W = weldMonth(prj, m), L = W.rows.filter(r => r.active), T = W.T, pv = L.some(r => Math.abs(r.prev) > 0.005);
+  return rHead('كشف أجور اللحامين', monthLabel(m)) + `<p style="margin:0 0 4mm"><b>المشروع:</b> ${esc(prj)}</p>` +
+    rTable([{ h: 'م', c: 'c', w: '5%' }, { h: 'اسم اللحام' }, { h: 'الأمتار', c: 'n' }, { h: 'سعر المتر', c: 'n' }, { h: 'الأجر', c: 'n' }].concat(pv ? [{ h: 'رصيد سابق', c: 'n' }] : [], [{ h: 'السلف والمدفوع', c: 'n' }, { h: 'الصافي', c: 'n' }, { h: 'التوقيع', w: '15%' }]),
+      L.map((r, i) => [i + 1, `<b>${esc(r.w.name)}</b>`, num(mt(r.meters)), /\d/.test(r.rate) ? num(r.rate) : r.rate, num(fmt(r.wage))].concat(pv ? [num(fmtN(r.prev))] : [], [num(fmt(r.paid)), `<b>${num(fmtN(r.net))}</b>`, ''])),
+      ['', 'الإجمالي', num(mt(T.meters)), '', num(fmt(T.wage))].concat(pv ? [num(fmtN(T.prev))] : [], [num(fmt(T.paid)), num(fmtN(T.net)), '']), 'ledger') +
+    (W.open.length ? `<p>دفعات من غير اسم لحام ومش مخصومة: ${num(fmt(sum(W.open, 'left')))} ريال.</p>` : '') + rSigns(['المهندس المسؤول', 'المحاسب', 'المدير العام']);
 }
 
 /* ---------- journal entries ---------- */
